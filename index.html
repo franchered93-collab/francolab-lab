@@ -168,3 +168,213 @@ $('plus').onclick=()=>{zoom=Math.min(1.8,zoom+.15);draw()};
 $('minus').onclick=()=>{zoom=Math.max(.55,zoom-.15);draw()};
 window.onresize=draw;select(0);
 </script></html>
+
+<script>
+(function () {
+const selector = document.getElementById("car");
+
+const modelos = {
+  "Fiat": [
+    "Uno", "Palio", "Argo", "Mobi",
+    "Punto", "Linea", "Strada", "Toro",
+    "Fiorino", "Idea", "Doblò", "Fastback"
+  ],
+  "Volkswagen": [
+    "Polo", "Virtus", "Vento", "Bora",
+    "Golf", "Fox", "Surán", "Saveiro",
+    "Amarok", "T-Cross", "Nivus", "Taos"
+  ],
+  "Ford": [
+    "Ka", "Fiesta", "Focus", "Mondeo",
+    "Ranger", "Territory", "Kuga",
+    "Fusion", "Maverick", "Everest"
+  ],
+  "Chevrolet": [
+    "Classic", "Agile", "Onix", "Prisma",
+    "Cruze", "Aveo", "Spin", "Tracker",
+    "S10", "Montana", "Meriva", "Vectra"
+  ],
+  "Renault": [
+    "Clio", "Logan", "Sandero", "Stepway",
+    "Duster", "Kwid", "Kangoo", "Fluence",
+    "Mégane", "Oroch", "Alaskan", "Captur"
+  ],
+  "Peugeot": [
+    "206", "207", "208", "2008",
+    "307", "308", "3008", "408",
+    "Partner", "504"
+  ],
+  "Citroën": [
+    "C3", "C4", "C4 Lounge", "C4 Cactus",
+    "Berlingo", "C-Elysée", "C3 Aircross",
+    "C5 Aircross"
+  ],
+  "Toyota": [
+    "Etios", "Yaris", "Corolla",
+    "Corolla Cross", "Hilux", "SW4",
+    "RAV4", "Camry"
+  ],
+  "Nissan": [
+    "March", "Versa", "Sentra",
+    "Kicks", "Frontier", "Tiida"
+  ],
+  "Honda": [
+    "Fit", "City", "Civic", "HR-V", "CR-V"
+  ],
+  "Hyundai": [
+    "HB20", "Tucson", "Santa Fe"
+  ],
+  "Jeep": [
+    "Renegade", "Compass"
+  ]
+};
+
+Object.entries(modelos).forEach(([marca, lista]) => {
+  const grupo = document.createElement("optgroup");
+  grupo.label = marca;
+
+  lista.forEach(nombre => {
+    const opcion = document.createElement("option");
+    opcion.textContent = marca + " " + nombre;
+    opcion.value = opcion.textContent;
+    grupo.appendChild(opcion);
+  });
+
+  selector.appendChild(grupo);
+});
+
+// Mantener el visor original.
+// Los vehículos nuevos usan geometría genérica.
+
+const dibujoOriginal = draw;
+
+draw = function () {
+  const indice = selector.selectedIndex;
+
+  if (indice >= 5) {
+    selector.selectedIndex = 0;
+  }
+
+  try {
+    dibujoOriginal();
+  } finally {
+    selector.selectedIndex = indice;
+  }
+};
+
+// Eliminar la comparación de talleres.
+
+const panel = document.querySelector("aside");
+
+panel.querySelectorAll("strong").forEach(elemento => {
+  if (elemento.textContent.includes("COMPARACIÓN")) {
+    const siguiente = elemento.nextElementSibling;
+
+    if (siguiente && siguiente.tagName === "P") {
+      siguiente.remove();
+    }
+
+    elemento.remove();
+  }
+});
+
+document.getElementById("prices").hidden = true;
+document.getElementById("difference").hidden = true;
+
+// Mantener la selección de sistemas y piezas.
+
+select = function (s, i = 1) {
+  sys = s;
+  idx = i;
+
+  const grupo = data[s];
+  const pieza = grupo[i];
+
+  buttons(
+    "systems",
+    data.map(g => g[0]),
+    s,
+    n => select(n)
+  );
+
+  buttons(
+    "parts",
+    grupo.slice(1).map((x, k) => (k + 1) + " · " + x[0]),
+    i - 1,
+    n => select(s, n + 1)
+  );
+
+  $("system").textContent = grupo[0].toUpperCase();
+  $("piece").textContent = pieza[0];
+  $("info").textContent = pieza[4];
+
+  summary();
+  draw();
+};
+
+// Mi consulta, sin precios ficticios.
+
+summary = function () {
+  $("list").replaceChildren();
+
+  items.forEach((pieza, indice) => {
+    const fila = document.createElement("div");
+    fila.className = "row";
+    fila.textContent = pieza[0];
+
+    const quitar = document.createElement("button");
+    quitar.textContent = "Quitar";
+
+    quitar.onclick = () => {
+      items.splice(indice, 1);
+      summary();
+    };
+
+    fila.appendChild(quitar);
+    $("list").appendChild(fila);
+  });
+
+  $("total").textContent = items.length
+    ? "Presupuesto a consultar"
+    : "Seleccioná las piezas que querés consultar";
+
+  $("add").disabled = items.includes(data[sys][idx]);
+
+  $("add").textContent = $("add").disabled
+    ? "✓ Agregado a mi consulta"
+    : "Agregar a mi consulta ＋";
+
+  message();
+};
+
+// Contacto directo con Mecánica Flatlands.
+
+message = function () {
+  const mensaje = [
+    "Hola, Mecánica Flatlands.",
+    "Quisiera solicitar un presupuesto.",
+    "",
+    "Vehículo: " + model,
+    "Nombre: " + $("customer").value,
+    "Teléfono: " + $("phone").value,
+    "Año: " + $("year").value,
+    "Kilometraje: " + $("km").value,
+    "Síntoma: " +
+      (symptoms[$("sym").value]?.[0] || "No especificado"),
+    "Detalles: " + $("note").value,
+    "",
+    "Piezas a consultar:",
+    ...items.map(p => "- " + p[0])
+  ].join("\n");
+
+  $("send").href =
+    "https://wa.me/5493513744816?text=" +
+    encodeURIComponent(mensaje);
+};
+
+document.addEventListener("input", message);
+
+select(sys, idx);
+
+})();
+</script>
