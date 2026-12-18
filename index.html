@@ -2,107 +2,995 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cubo 3D</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOTOR360 | Taller Interactivo</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        body {
-            background: #000;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
+:root {
+    --verde: #00ff99;
+    --fondo: #080b10;
+    --panel: #111820;
+}
 
-        .escena {
-            width: 150px;
-            height: 150px;
-            perspective: 800px;
-            animation: flotar 3s ease-in-out infinite;
-        }
+body {
+    background: var(--fondo);
+    color: white;
+    font-family: Arial, sans-serif;
+}
 
-        .cubo {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transform-style: preserve-3d;
-            animation: girar 10s linear infinite;
-        }
+header {
+    padding: 25px 6%;
+    border-bottom: 1px solid #263039;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
 
-        .cara {
-            position: absolute;
-            width: 150px;
-            height: 150px;
-            background: rgba(0, 255, 80, 0.15);
-            border: 2px solid #00ff55;
-            box-shadow: inset 0 0 30px #00ff55,
-                        0 0 15px #00ff55;
-        }
+.logo {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 3px;
+}
 
-        .frente {
-            transform: translateZ(75px);
-        }
+.logo span {
+    color: var(--verde);
+}
 
-        .atras {
-            transform: rotateY(180deg) translateZ(75px);
-        }
+.estado {
+    color: var(--verde);
+    font-size: 11px;
+}
 
-        .derecha {
-            transform: rotateY(90deg) translateZ(75px);
-        }
+.intro {
+    text-align: center;
+    padding: 40px 20px 20px;
+}
 
-        .izquierda {
-            transform: rotateY(-90deg) translateZ(75px);
-        }
+h1 {
+    font-size: clamp(30px, 5vw, 55px);
+    margin-bottom: 15px;
+}
 
-        .arriba {
-            transform: rotateX(90deg) translateZ(75px);
-        }
+h1 span {
+    color: var(--verde);
+}
 
-        .abajo {
-            transform: rotateX(-90deg) translateZ(75px);
-        }
+p {
+    color: #9ba8b5;
+    line-height: 1.6;
+}
 
-        @keyframes girar {
-            from {
-                transform: rotateX(-25deg) rotateY(0deg);
-            }
-            to {
-                transform: rotateX(335deg) rotateY(360deg);
-            }
-        }
+.contenedor {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
 
-        @keyframes flotar {
-            0%, 100% {
-                transform: translateY(-20px);
-            }
-            50% {
-                transform: translateY(20px);
-            }
-        }
-    </style>
+.selectores {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+select, button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+select {
+    padding: 14px;
+    background: var(--panel);
+    color: white;
+    border: 1px solid #34414c;
+    border-radius: 8px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 20px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid #263039;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+#visor {
+    height: 450px;
+    position: relative;
+    background: radial-gradient(#192a32, #080b10);
+    touch-action: none;
+}
+
+#visor canvas {
+    display: block;
+}
+
+.instruccion {
+    position: absolute;
+    bottom: 15px;
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    color: #9ba8b5;
+    pointer-events: none;
+}
+
+.zonas {
+    padding: 15px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.zona {
+    background: #18212b;
+    border: 1px solid #34414c;
+    color: white;
+    padding: 14px 5px;
+    border-radius: 8px;
+    transition: .3s;
+}
+
+.zona:hover, .zona.activa {
+    border-color: var(--verde);
+    color: var(--verde);
+    background: #003322;
+}
+
+.presupuesto {
+    padding: 25px;
+}
+
+.etiqueta {
+    color: var(--verde);
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+.servicio {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 18px 0;
+    border-bottom: 1px solid #28343f;
+    font-size: 14px;
+}
+
+.servicio label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+input[type="checkbox"] {
+    accent-color: var(--verde);
+    width: 18px;
+    height: 18px;
+}
+
+.precio {
+    color: var(--verde);
+    white-space: nowrap;
+}
+
+.total {
+    margin-top: 25px;
+    padding: 20px;
+    background: #080b10;
+    border-radius: 10px;
+}
+
+#importe {
+    color: var(--verde);
+    font-size: 36px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.whatsapp {
+    background: var(--verde);
+    color: #000;
+    font-weight: bold;
+    padding: 17px;
+    border: none;
+    border-radius: 8px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.secundario {
+    background: transparent;
+    color: #aab6c2;
+    border: 1px solid #34414c;
+    padding: 12px;
+    border-radius: 8px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+footer {
+    text-align: center;
+    padding: 35px;
+    color: #687786;
+    font-size: 12px;
+}
+
+@media(max-width: 800px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    #visor {
+        height: 340px;
+    }
+
+    .estado {
+        display: none;
+    }
+}
+</style>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+}
+</script>
 </head>
 
 <body>
 
-    <div class="escena">
-        <div class="cubo">
-            <div class="cara frente"></div>
-            <div class="cara atras"></div>
-            <div class="cara derecha"></div>
-            <div class="cara izquierda"></div>
-            <div class="cara arriba"></div>
-            <div class="cara abajo"></div>
-        </div>
+<header>
+    <div class="logo">MOTOR<span>360</span></div>
+    <div class="estado">● TALLER INTERACTIVO</div>
+</header>
+
+<section class="intro">
+    <h1>Tu auto. <span>Tus reparaciones.</span></h1>
+    <p>Giralo, seleccioná una pieza y calculá tu presupuesto.</p>
+</section>
+
+<main class="contenedor">
+
+    <div class="selectores">
+        <select id="modelo">
+            <option value="cronos">Fiat Cronos</option>
+            <option value="siena">Fiat Siena</option>
+        </select>
+
+        <select id="anio"></select>
+
+        <select id="color">
+            <option value="#aab5bf">Gris plata</option>
+            <option value="#eeeeee">Blanco</option>
+            <option value="#222222">Negro</option>
+            <option value="#aa1122">Rojo</option>
+            <option value="#164d99">Azul</option>
+        </select>
     </div>
+
+    <div class="layout">
+
+        <section class="panel">
+            <div id="visor">
+                <div class="instruccion">
+                    Arrastrá para girar 360° · Tocá una pieza
+                </div>
+            </div>
+
+            <div class="zonas" id="zonas"></div>
+
+            <div style="padding:0 15px 15px">
+                <button class="secundario" id="rearmar">
+                    Rearmar vehículo
+                </button>
+            </div>
+        </section>
+
+        <section class="panel presupuesto">
+            <div class="etiqueta">PRESUPUESTO INTERACTIVO</div>
+
+            <h2 id="titulo">Seleccioná una zona</h2>
+
+            <div id="servicios">
+                <p>Tocá una parte del automóvil para consultar los servicios disponibles.</p>
+            </div>
+
+            <div class="total">
+                <p>Presupuesto estimado</p>
+                <div id="importe">$0</div>
+                <p id="cantidad">0 servicios seleccionados</p>
+            </div>
+
+            <button class="whatsapp" id="contactar">
+                Consultar por WhatsApp
+            </button>
+
+            <button class="secundario" id="limpiar">
+                Limpiar presupuesto
+            </button>
+        </section>
+
+    </div>
+</main>
+
+<footer>
+    MOTOR360 © 2027 · Precios ilustrativos sujetos a revisión.
+</footer>
+
+<script type="module">
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* CONFIGURACIÓN DEL TALLER */
+
+const telefono = ""; // Colocar número internacional sin + ni espacios.
+
+const catalogo = {
+    ruedas: {
+        nombre: "Ruedas",
+        servicios: [
+            ["Balanceo", 15000],
+            ["Alineación", 25000],
+            ["Cambio de neumático", 25000],
+            ["Reparación de pinchadura", 10000]
+        ]
+    },
+    motor: {
+        nombre: "Motor",
+        servicios: [
+            ["Diagnóstico", 35000],
+            ["Aceite y filtros", 45000],
+            ["Cambio de distribución", 150000]
+        ]
+    },
+    transmision: {
+        nombre: "Transmisión",
+        servicios: [
+            ["Cambio de semieje", 95000],
+            ["Homocinética", 65000]
+        ]
+    },
+    vidrios: {
+        nombre: "Vidrios",
+        servicios: [
+            ["Cambio de parabrisas", 180000],
+            ["Levantavidrios", 65000]
+        ]
+    },
+    arranque: {
+        nombre: "Burro de arranque",
+        servicios: [
+            ["Diagnóstico eléctrico", 25000],
+            ["Reparación de arranque", 85000],
+            ["Reemplazo", 140000]
+        ]
+    },
+    caja: {
+        nombre: "Caja de cambios",
+        servicios: [
+            ["Diagnóstico de caja", 40000],
+            ["Cambio de aceite", 45000],
+            ["Reparación de caja", 250000]
+        ]
+    }
+};
+
+const seleccionados = new Map();
+let zonaActual = null;
+
+const dinero = n => "$" + n.toLocaleString("es-AR");
+
+/* ESCENA TRIDIMENSIONAL */
+
+const visor = document.getElementById("visor");
+const escena = new THREE.Scene();
+
+const camara = new THREE.PerspectiveCamera(
+    40, visor.clientWidth / visor.clientHeight, 0.1, 100
+);
+
+camara.position.set(7, 4, 7);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: true
+});
+
+renderer.setSize(visor.clientWidth, visor.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+visor.prepend(renderer.domElement);
+
+const controles = new OrbitControls(camara, renderer.domElement);
+controles.enableDamping = true;
+controles.enablePan = false;
+controles.minDistance = 4;
+controles.maxDistance = 13;
+controles.maxPolarAngle = Math.PI / 2.05;
+controles.target.set(0, 0.7, 0);
+
+escena.add(new THREE.HemisphereLight(0xffffff, 0x445566, 3));
+
+const luz = new THREE.DirectionalLight(0xffffff, 4);
+luz.position.set(5, 8, 5);
+luz.castShadow = true;
+escena.add(luz);
+
+const luzVerde = new THREE.PointLight(0x00ff99, 20, 12);
+luzVerde.position.set(-3, 2, -3);
+escena.add(luzVerde);
+
+const grilla = new THREE.GridHelper(20, 40, 0x205044, 0x203039);
+escena.add(grilla);
+
+const piso = new THREE.Mesh(
+    new THREE.PlaneGeometry(30, 30),
+    new THREE.MeshStandardMaterial({
+        color: 0x080b10,
+        roughness: 0.8
+    })
+);
+
+piso.rotation.x = -Math.PI / 2;
+piso.position.y = -0.02;
+piso.receiveShadow = true;
+escena.add(piso);
+
+/* MATERIALES */
+
+const pintura = new THREE.MeshStandardMaterial({
+    color: 0xaab5bf,
+    metalness: 0.65,
+    roughness: 0.25
+});
+
+const vidrio = new THREE.MeshStandardMaterial({
+    color: 0x29465c,
+    metalness: 0.6,
+    roughness: 0.12
+});
+
+const goma = new THREE.MeshStandardMaterial({
+    color: 0x111111,
+    roughness: 0.95
+});
+
+const metal = new THREE.MeshStandardMaterial({
+    color: 0x9ca6ad,
+    metalness: 0.8,
+    roughness: 0.3
+});
+
+const verde = new THREE.MeshStandardMaterial({
+    color: 0x00ff99,
+    emissive: 0x00ff99,
+    emissiveIntensity: 0.8
+});
+
+let auto = new THREE.Group();
+escena.add(auto);
+
+let piezas = [];
+let marcadores = [];
+
+function registrar(objeto, zona, desplazamiento) {
+    objeto.userData.zona = zona;
+    objeto.userData.origen = objeto.position.clone();
+    objeto.userData.destino = objeto.position.clone();
+    objeto.userData.separacion = new THREE.Vector3(...desplazamiento);
+    piezas.push(objeto);
+}
+
+function caja(w, h, d, x, y, z, material, padre = auto) {
+    const m = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        material
+    );
+
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    padre.add(m);
+    return m;
+}
+
+function cilindro(r, h, material, padre = auto) {
+    const m = new THREE.Mesh(
+        new THREE.CylinderGeometry(r, r, h, 40),
+        material
+    );
+
+    m.castShadow = true;
+    padre.add(m);
+    return m;
+}
+
+/* CARROCERÍA CON FORMA DE SEDÁN */
+
+function carroceria(perfil, ancho, material) {
+    const forma = new THREE.Shape();
+
+    perfil.forEach((p, i) => {
+        if (i === 0) forma.moveTo(p[0], p[1]);
+        else forma.lineTo(p[0], p[1]);
+    });
+
+    forma.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(forma, {
+        depth: ancho,
+        bevelEnabled: true,
+        bevelThickness: 0.07,
+        bevelSize: 0.07,
+        bevelSegments: 3,
+        steps: 1
+    });
+
+    geo.translate(0, 0, -ancho / 2);
+
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.castShadow = true;
+    auto.add(mesh);
+
+    return mesh;
+}
+
+function marcador(zona, x, y, z) {
+    const grupo = new THREE.Group();
+    grupo.position.set(x, y, z);
+    grupo.userData.zona = zona;
+
+    const esfera = new THREE.Mesh(
+        new THREE.SphereGeometry(0.085, 20, 20),
+        verde
+    );
+
+    grupo.add(esfera);
+
+    const aro = new THREE.Mesh(
+        new THREE.TorusGeometry(0.15, 0.015, 10, 40),
+        verde
+    );
+
+    grupo.add(aro);
+
+    auto.add(grupo);
+    marcadores.push(grupo);
+}
+
+/* CONSTRUCCIÓN DE LOS DOS MODELOS */
+
+function crearAuto() {
+    escena.remove(auto);
+
+    auto.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+    });
+
+    auto = new THREE.Group();
+    escena.add(auto);
+
+    piezas = [];
+    marcadores = [];
+
+    const cronos = document.getElementById("modelo").value === "cronos";
+
+    const largo = cronos ? 2.3 : 2.18;
+    const ancho = cronos ? 1.72 : 1.61;
+
+    carroceria([
+        [-largo, 0.38],
+        [-largo, 0.78],
+        [-1.65, 0.93],
+        [-0.7, 0.98],
+        [0.8, 0.98],
+        [1.65, 0.88],
+        [largo, 0.70],
+        [largo, 0.38]
+    ], ancho, pintura);
+
+    const cabina = carroceria(
+        cronos ? [
+            [-1.25, 0.95],
+            [-0.75, 1.55],
+            [0.48, 1.60],
+            [1.25, 0.95]
+        ] : [
+            [-1.30, 0.95],
+            [-0.85, 1.50],
+            [0.50, 1.52],
+            [1.18, 0.95]
+        ],
+        ancho * 0.88,
+        vidrio
+    );
+
+    registrar(cabina, "vidrios", [0, 1.4, 0]);
+
+    caja(1.35, 0.07, ancho * 0.86,
+        -0.15, cronos ? 1.61 : 1.53, 0, pintura);
+
+    const capo = caja(
+        1.0, 0.09, ancho * 0.94,
+        1.65, 0.98, 0, pintura
+    );
+
+    registrar(capo, "motor", [0.5, 1.2, 0]);
+
+    const motor = caja(
+        0.65, 0.5, 0.75,
+        1.45, 0.70, 0, metal
+    );
+
+    registrar(motor, "motor", [0.4, 1.65, 0]);
+
+    const transmision = caja(
+        1.2, 0.16, 0.22,
+        -0.65, 0.38, 0, metal
+    );
+
+    registrar(transmision, "transmision", [-1.5, 1.4, 0]);
+
+    const cajaCambios = caja(
+        0.48, 0.4, 0.5,
+        0.5, 0.48, 0, metal
+    );
+
+    registrar(cajaCambios, "caja", [0, 1.8, 0]);
+
+    const burro = cilindro(0.14, 0.36, metal);
+    burro.rotation.z = Math.PI / 2;
+    burro.position.set(1.1, 0.48, 0.45);
+
+    registrar(burro, "arranque", [0.6, 1.4, 1.2]);
+
+    /* RUEDAS */
+
+    for (const x of [-1.45, 1.45]) {
+        for (const lado of [-1, 1]) {
+
+            const rueda = new THREE.Group();
+
+            rueda.position.set(
+                x, 0.43, lado * ancho / 2
+            );
+
+            const neumatico = cilindro(
+                0.43, 0.28, goma, rueda
+            );
+
+            neumatico.rotation.x = Math.PI / 2;
+
+            const llanta = cilindro(
+                0.29, 0.30, metal, rueda
+            );
+
+            llanta.rotation.x = Math.PI / 2;
+
+            auto.add(rueda);
+
+            registrar(rueda, "ruedas", [
+                0, 0.2, lado * 1.2
+            ]);
+        }
+    }
+
+    /* FAROS */
+
+    const faro = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xcceeff,
+        emissiveIntensity: 2
+    });
+
+    const trasero = new THREE.MeshStandardMaterial({
+        color: 0xff1122,
+        emissive: 0xff1122,
+        emissiveIntensity: 1
+    });
+
+    for (const lado of [-1, 1]) {
+        caja(0.09, 0.15, 0.45,
+            largo, 0.72, lado * 0.57, faro);
+
+        caja(0.09, 0.18, 0.42,
+            -largo, 0.72, lado * 0.57, trasero);
+    }
+
+    caja(0.08, 0.25, 0.9,
+        largo + 0.02, 0.52, 0, goma);
+
+    /* PUNTOS INTERACTIVOS */
+
+    marcador("motor", 1.55, 1.18, 0);
+    marcador("vidrios", 0.45, 1.65, 0.65);
+    marcador("ruedas", 1.45, 0.45, ancho / 2 + 0.2);
+    marcador("ruedas", 1.45, 0.45, -ancho / 2 - 0.2);
+    marcador("transmision", -1.0, 0.65, ancho / 2 + 0.15);
+    marcador("caja", 0.15, 0.75, ancho / 2 + 0.15);
+    marcador("arranque", 1.1, 0.65, -ancho / 2 - 0.15);
+
+    zonaActual = null;
+}
+
+crearAuto();
+
+/* SELECCIÓN DE ZONAS */
+
+const botones = document.getElementById("zonas");
+
+Object.entries(catalogo).forEach(([id, datos]) => {
+    const boton = document.createElement("button");
+
+    boton.className = "zona";
+    boton.textContent = datos.nombre;
+    boton.dataset.zona = id;
+    boton.onclick = () => seleccionarZona(id);
+
+    botones.appendChild(boton);
+});
+
+function seleccionarZona(id) {
+    zonaActual = id;
+
+    piezas.forEach(p => {
+        p.userData.destino.copy(p.userData.origen);
+
+        if (p.userData.zona === id) {
+            p.userData.destino.add(p.userData.separacion);
+        }
+    });
+
+    document.querySelectorAll(".zona").forEach(b => {
+        b.classList.toggle("activa", b.dataset.zona === id);
+    });
+
+    document.getElementById("titulo").textContent =
+        catalogo[id].nombre;
+
+    const panel = document.getElementById("servicios");
+    panel.innerHTML = "";
+
+    catalogo[id].servicios.forEach(([nombre, precio], i) => {
+
+        const clave = id + "-" + i;
+
+        const fila = document.createElement("div");
+        fila.className = "servicio";
+
+        const label = document.createElement("label");
+
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.checked = seleccionados.has(clave);
+
+        check.onchange = () => {
+            if (check.checked) {
+                seleccionados.set(clave, { nombre, precio });
+            } else {
+                seleccionados.delete(clave);
+            }
+
+            actualizarTotal();
+        };
+
+        label.append(check, document.createTextNode(nombre));
+
+        const importe = document.createElement("strong");
+        importe.className = "precio";
+        importe.textContent = dinero(precio);
+
+        fila.append(label, importe);
+        panel.appendChild(fila);
+    });
+}
+
+/* DETECTAR TOQUES SOBRE EL AUTOMÓVIL */
+
+const raycaster = new THREE.Raycaster();
+const puntero = new THREE.Vector2();
+
+let inicioX = 0;
+let inicioY = 0;
+
+renderer.domElement.addEventListener("pointerdown", e => {
+    inicioX = e.clientX;
+    inicioY = e.clientY;
+});
+
+renderer.domElement.addEventListener("pointerup", e => {
+
+    if (Math.hypot(
+        e.clientX - inicioX,
+        e.clientY - inicioY
+    ) > 6) return;
+
+    const rect = renderer.domElement.getBoundingClientRect();
+
+    puntero.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    puntero.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+    raycaster.setFromCamera(puntero, camara);
+
+    const impactos = raycaster.intersectObjects(
+        [...marcadores, ...piezas], true
+    );
+
+    if (impactos.length) {
+        let objeto = impactos[0].object;
+
+        while (objeto && !objeto.userData.zona) {
+            objeto = objeto.parent;
+        }
+
+        if (objeto?.userData.zona) {
+            seleccionarZona(objeto.userData.zona);
+        }
+    }
+});
+
+/* PRESUPUESTO */
+
+function actualizarTotal() {
+    const total = [...seleccionados.values()]
+        .reduce((suma, s) => suma + s.precio, 0);
+
+    document.getElementById("importe").textContent =
+        dinero(total);
+
+    document.getElementById("cantidad").textContent =
+        seleccionados.size + " servicios seleccionados";
+}
+
+document.getElementById("limpiar").onclick = () => {
+    seleccionados.clear();
+    actualizarTotal();
+
+    if (zonaActual) seleccionarZona(zonaActual);
+};
+
+document.getElementById("rearmar").onclick = () => {
+    piezas.forEach(p => {
+        p.userData.destino.copy(p.userData.origen);
+    });
+};
+
+/* SELECTOR DE MODELO Y AÑO */
+
+function cargarAnios() {
+    const cronos = document.getElementById("modelo").value === "cronos";
+
+    const anio = document.getElementById("anio");
+    anio.innerHTML = "";
+
+    const desde = cronos ? 2018 : 1997;
+    const hasta = cronos ? 2027 : 2018;
+
+    for (let i = hasta; i >= desde; i--) {
+        anio.add(new Option(i, i));
+    }
+}
+
+cargarAnios();
+
+document.getElementById("modelo").onchange = () => {
+    cargarAnios();
+    crearAuto();
+
+    seleccionados.clear();
+    actualizarTotal();
+
+    document.getElementById("titulo").textContent =
+        "Seleccioná una zona";
+
+    document.getElementById("servicios").innerHTML =
+        "<p>Seleccioná una pieza del vehículo.</p>";
+
+    document.querySelectorAll(".zona").forEach(b =>
+        b.classList.remove("activa")
+    );
+};
+
+document.getElementById("color").onchange = e => {
+    pintura.color.set(e.target.value);
+};
+
+/* WHATSAPP */
+
+document.getElementById("contactar").onclick = () => {
+
+    if (!seleccionados.size) {
+        alert("Seleccioná al menos un servicio.");
+        return;
+    }
+
+    const modelo = document.getElementById("modelo")
+        .selectedOptions[0].text;
+
+    const anio = document.getElementById("anio").value;
+
+    const lista = [...seleccionados.values()]
+        .map(s => "- " + s.nombre + ": " + dinero(s.precio))
+        .join("\n");
+
+    const mensaje =
+        "Hola MOTOR360!\n\n" +
+        "Vehículo: " + modelo + "\n" +
+        "Año: " + anio + "\n\n" +
+        "Quisiera consultar por:\n" +
+        lista + "\n\n" +
+        "Presupuesto estimado: " +
+        document.getElementById("importe").textContent +
+        "\n\n¿Podemos coordinar un turno?";
+
+    const url = telefono
+        ? "https://wa.me/" + telefono
+        : "https://wa.me/";
+
+    window.open(
+        url + "?text=" + encodeURIComponent(mensaje),
+        "_blank",
+        "noopener,noreferrer"
+    );
+};
+
+/* ANIMACIONES */
+
+function animar() {
+    requestAnimationFrame(animar);
+
+    piezas.forEach(p => {
+        p.position.lerp(p.userData.destino, 0.07);
+    });
+
+    marcadores.forEach(m => {
+        m.quaternion.copy(camara.quaternion);
+
+        const escala = 1 + Math.sin(Date.now() * 0.004) * 0.12;
+        m.scale.setScalar(escala);
+    });
+
+    controles.update();
+    renderer.render(escena, camara);
+}
+
+animar();
+
+new ResizeObserver(() => {
+    const w = visor.clientWidth;
+    const h = visor.clientHeight;
+
+    camara.aspect = w / h;
+    camara.updateProjectionMatrix();
+    renderer.setSize(w, h);
+}).observe(visor);
+
+</script>
 
 </body>
 </html>
