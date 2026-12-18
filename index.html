@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cubo 3D</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .escena {
+            width: 150px;
+            height: 150px;
+            perspective: 800px;
+            animation: flotar 3s ease-in-out infinite;
+        }
+
+        .cubo {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: girar 10s linear infinite;
+        }
+
+        .cara {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: rgba(0, 255, 80, 0.15);
+            border: 2px solid #00ff55;
+            box-shadow: inset 0 0 30px #00ff55,
+                        0 0 15px #00ff55;
+        }
+
+        .frente {
+            transform: translateZ(75px);
+        }
+
+        .atras {
+            transform: rotateY(180deg) translateZ(75px);
+        }
+
+        .derecha {
+            transform: rotateY(90deg) translateZ(75px);
+        }
+
+        .izquierda {
+            transform: rotateY(-90deg) translateZ(75px);
+        }
+
+        .arriba {
+            transform: rotateX(90deg) translateZ(75px);
+        }
+
+        .abajo {
+            transform: rotateX(-90deg) translateZ(75px);
+        }
+
+        @keyframes girar {
+            from {
+                transform: rotateX(-25deg) rotateY(0deg);
+            }
+            to {
+                transform: rotateX(335deg) rotateY(360deg);
+            }
+        }
+
+        @keyframes flotar {
+            0%, 100% {
+                transform: translateY(-20px);
+            }
+            50% {
+                transform: translateY(20px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="escena">
+        <div class="cubo">
+            <div class="cara frente"></div>
+            <div class="cara atras"></div>
+            <div class="cara derecha"></div>
+            <div class="cara izquierda"></div>
+            <div class="cara arriba"></div>
+            <div class="cara abajo"></div>
+        </div>
+    </div>
+
+</body>
+</html>
