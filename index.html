@@ -104,7 +104,7 @@ textarea{resize:vertical;min-height:84px}
 .rail button[aria-pressed="true"]{background:#0c3a4f;border-color:var(--acc);color:#a8e8ff}
 
 .stage{position:relative;border-radius:12px;overflow:hidden;background:#0a0f14}
-canvas{display:block;width:100%;height:clamp(320px,38vw,470px);touch-action:none;cursor:grab}
+canvas{display:block;width:100%;height:clamp(320px,38vw,470px);touch-action:pan-y pinch-zoom;cursor:grab}
 canvas:active{cursor:grabbing}
 .overlay{position:absolute;inset:0;pointer-events:none}
 .dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
@@ -179,6 +179,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<style>@media(max-width:600px){canvas{height:clamp(220px,42vh,320px)}.dot{transform:none}}</style>
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -223,14 +224,14 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
       <div class="rail" id="systems" aria-label="Sistemas del auto"></div>
 
       <div class="stage">
-        <canvas id="view" tabindex="0" aria-label="Modelo 3D del vehículo. Arrastrá para girar, rueda o pinza para acercar. Los puntos numerados seleccionan piezas."></canvas>
+        <canvas id="view" tabindex="0" aria-label="Modelo 3D del vehículo. Arrastrá para girar y usá los botones para acercar. Los puntos numerados seleccionan piezas."></canvas>
         <div class="overlay" id="overlay"></div>
       </div>
 
-      <p class="hint">Arrastrá para girar · rueda o pinza para acercar</p>
+      <p class="hint">Arrastrá para girar · en celular deslizá a los lados · +/− para zoom</p>
       <div class="controls">
         <button class="btn" id="explode" aria-pressed="false">Separar piezas</button>
-        <button class="btn" id="reset">Recentrar</button>
+        <button class="btn" id="reset">Recentrar</button><button class="btn" id="minus" aria-label="Alejar">−</button><button class="btn" id="plus" aria-label="Acercar">+</button>
         <button class="btn" id="spin" aria-pressed="true">Giro automático</button>
       </div>
       <div class="paints" id="paints" aria-label="Color de pintura"></div>
@@ -316,18 +317,8 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
   </div>
 </footer>
 
-<script type="importmap">
-{"imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-}}
-</script>
-
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
+<script>
+"use strict";
 const PHONE = "5493513744816";
 const $ = id => document.getElementById(id);
 const money = n => "$ " + (n * 1000).toLocaleString("es-AR");
@@ -436,4 +427,99 @@ const CATALOG = {
  Peugeot:["206","207","208","2008","307","308","3008","408","Partner","504"],
  Citroën:["C3","C4","C4 Lounge","C4 Cactus","Berlingo","C-Elysée","C3 Aircross","C5 Aircross"],
  Toyota:["Etios","Yaris","Corolla","Corolla Cross","Hilux","SW4","RAV4","Camry"],
- Nissan:["March","Versa","Sentra","Kicks","Frontier","Tiida
+ Nissan:["March","Versa","Sentra","Kicks","Frontier","Tiida"],
+ Honda:["Fit","City","Civic","HR-V","CR-V"],
+ Hyundai:["HB20","Tucson","Santa Fe"],
+ Jeep:["Renegade","Compass"],
+ Mercedes:["Clase A","Clase C","Sprinter"],
+ BMW:["Serie 1","Serie 3","X1"],
+ Audi:["A1","A3","A4","Q3"],
+ Kia:["Picanto","Rio","Sportage"],
+ Suzuki:["Fun","Swift","Vitara"]
+};
+
+const car=$('car'), c=$('view'), ctx=c.getContext('2d'), {sin,cos,PI}=Math;
+const PAINTS=[['Plata','#b5c7d7'],['Azul','#468ac4'],['Rojo','#b74844'],['Blanco','#e4e6e6'],['Grafito','#627381'],['Verde','#6a9386']];
+let sys=0,idx=0,items=[],dots=[],paint=PAINTS[0][1],yaw=-.57,pitch=.32,zoom=1,t=0,goal=0,spinning=!matchMedia('(prefers-reduced-motion: reduce)').matches,drag=null,frameId=0,last=0,dirty=true;
+function shade(h,m){let a=[1,3,5].map(i=>Math.min(255,Math.round(parseInt(h.slice(i,i+2),16)*m)));return '#'+a.map(x=>x.toString(16).padStart(2,'0')).join('')}
+Object.entries(CATALOG).forEach(([brand,models])=>{const g=document.createElement('optgroup');g.label=brand;models.forEach(model=>g.append(new Option(brand+' '+model,brand+' '+model)));car.append(g)});
+SYMPTOMS.forEach((p,i)=>$('sym').add(new Option(p[0],i)));
+function buttons(root,names,active,action){root.replaceChildren();names.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',String(i===active));b.onclick=()=>action(i);root.append(b)})}
+function renderDots(){const root=$('overlay');root.replaceChildren();dots=SYSTEMS[sys][1].map((p,i)=>{const b=document.createElement('button');b.type='button';b.className='dot';b.textContent=i+1;b.title=p[0];b.setAttribute('aria-label',p[0]);b.setAttribute('aria-pressed',String(i===idx));b.onclick=()=>select(sys,i);root.append(b);return b})}
+function select(s,i=0){if(!SYSTEMS[s]?.[1][i])return;sys=s;idx=i;const [name,parts]=SYSTEMS[s],p=parts[i];buttons($('systems'),SYSTEMS.map(g=>g[0]),s,n=>select(n));buttons($('parts'),parts.map((x,k)=>(k+1)+' · '+x[0]),i,n=>select(s,n));$('system').textContent=name;$('piece').textContent=p[0];$('info').textContent=p[4];const row=document.createElement('div');row.className='prow';const title=document.createElement('span'),value=document.createElement('b');title.textContent='Valor orientativo';value.textContent=money(p[3]);row.append(title,value);$('prices').replaceChildren(row);renderDots();summary();invalidate()}
+function summary(){const el=$('list');el.replaceChildren();items.forEach((p,k)=>{const row=document.createElement('div');row.className='item';const label=document.createElement('span');label.textContent=p.name;const b=document.createElement('button');b.type='button';b.textContent='Quitar';b.onclick=()=>{items.splice(k,1);summary()};row.append(label,b);el.append(row)});$('total').textContent=items.length?items.length+' componente(s) para presupuestar':'Seleccioná las piezas que querés consultar';const key=sys+':'+idx;$('add').disabled=items.some(p=>p.key===key);$('add').textContent=$('add').disabled?'✓ Agregado a mi consulta':'Agregar a mi consulta ＋';message()}
+const fields=['customer','phone','year','km','note'];
+function message(){const symptom=$('sym').value!==''?SYMPTOMS[Number($('sym').value)]?.[0]:'';let lines=['Hola, Mecánica Flatlands. Quisiera solicitar un presupuesto.','Vehículo: '+car.value,...fields.map((id,i)=>$(id).value.trim()?['Nombre','Teléfono','Año','Kilometraje','Detalles'][i]+': '+$(id).value.trim():''),symptom?'Síntoma: '+symptom:'',...items.map(p=>'- '+p.name)];$('send').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(lines.filter(Boolean).join('\n'));try{localStorage.setItem('flatlands-draft-v2',JSON.stringify({car:car.value,fields:fields.map(id=>$(id).value),sym:$('sym').value,items}))}catch{}}
+let savedModel='';try{const d=JSON.parse(localStorage.getItem('flatlands-draft-v2')||'null');if(d){if([...car.options].some(o=>o.value===d.car))car.value=d.car;fields.forEach((id,i)=>$(id).value=typeof d.fields?.[i]==='string'?d.fields[i]:'');$('sym').value=d.sym||'';if(Array.isArray(d.items))items=d.items.filter(x=>x&&typeof x.name==='string'&&typeof x.key==='string')}}catch{}savedModel=car.value;
+$('add').onclick=()=>{const key=sys+':'+idx;if(!items.some(p=>p.key===key))items.push({key,name:SYSTEMS[sys][1][idx][0]});summary()};car.onchange=()=>{if(items.length&&!confirm('¿Cambiar de vehículo y limpiar las piezas seleccionadas?')){car.value=savedModel;return}savedModel=car.value;items=[];summary();invalidate()};$('sym').onchange=()=>{const p=$('sym').value!==''?SYMPTOMS[Number($('sym').value)]:null;$('guide').textContent=p?p[3]+'. Orientación; no reemplaza un diagnóstico técnico.':'';if(p)select(p[1],p[2]-1);message()};document.addEventListener('input',e=>{if(fields.includes(e.target.id))message()});
+PAINTS.forEach(([name,color],i)=>{const b=document.createElement('button');b.type='button';b.title=name;b.setAttribute('aria-label',name);b.style.background=color;b.setAttribute('aria-pressed',String(i===0));b.onclick=()=>{paint=color;[...$('paints').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));invalidate()};$('paints').append(b)});
+function draw(){
+ if(!ctx)return;
+ const W=c.clientWidth,H=c.clientHeight,d=Math.min(devicePixelRatio||1,1.5);
+ if(!W||!H)return;
+ const px=Math.round(W*d),py=Math.round(H*d);if(c.width!==px||c.height!==py){c.width=px;c.height=py}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
+ const scale=Math.min(W/6.1,H/3.9)*zoom/(1+.21*t),faces=[];
+ const model=$('car').value, suv=/EcoSport|Duster|Tracker|Kuga|Territory|SUV|T-Cross|Taos|SW4|RAV4|Kicks|Tucson|Sportage|Renegade|Compass|HR-V|CR-V|Nivus|Santa Fe|X1|Q3|Hilux|Ranger|Amarok|Toro|Frontier|S10|Alaskan|Oroch|Strada|Maverick/i.test(model), hatch=/Uno|Palio|Mobi|Argo|Gol|Golf|Fox|Ka\b|Fiesta|Clio|Sandero|Kwid|206|207|208|C3\b|Etios|Yaris|March|Fit|HB20|Picanto|Swift|Onix|Agile|Polo/i.test(model), L=suv?2.25:hatch?2.03:2.3;
+ function project([x,y,z]){
+ let X=x*cos(yaw)+z*sin(yaw),Z=z*cos(yaw)-x*sin(yaw);
+ return [W/2+scale*X,H*.56-scale*((y-.72)*cos(pitch)-Z*sin(pitch)),Z*cos(pitch)+y*sin(pitch)]
+ }
+ function poly(v,col,alpha=1){let q=v.map(project);faces.push([q,col,q.reduce((a,p)=>a+p[2],0)/q.length,alpha])}
+ function box(x,y,z,w,h,l,col,a=1){
+ let v=[];for(let u of [-1,1])for(let b of [-1,1])for(let e of [-1,1])v.push([x+u*w/2,y+b*h/2,z+e*l/2]);
+ for(let f of [[0,1,3,2],[4,5,7,6],[0,4,6,2],[1,5,7,3],[2,3,7,6],[0,1,5,4]])poly(f.map(i=>v[i]),col,a)
+ }
+ ctx.strokeStyle='#a6d6ff20';for(let r of [2.6,2.68,3.3]){ctx.beginPath();ctx.ellipse(W/2,H*.56+scale*.72*cos(pitch),scale*r,scale*r*sin(pitch),0,0,7);ctx.stroke()}
+ let lift=t*.94,A=1-t*.79;
+ let sections=[[-L,.78,.76],[-L+.28,.92,.97],[-1.16,.94,1.02],[-.7,.94,1.04],[0,.94,1.04],[.83,.94,1.01],[L-.32,.92,.9],[L,.79,.76]];
+ function strips(rings,colors,opacity){
+ for(let k=1;k<rings.length;k++)for(let j=0;j<colors.length;j++){let p=rings[k-1],q=rings[k];poly([p[j],p[j+1],q[j+1],q[j]],colors[j],opacity)}
+ }
+ let rings=sections.map(([x,w,h])=>[[x,.32,w*.88],[x,.43,w],[x,h-.13,w],[x,h,w*.87],[x,h+.03,0],[x,h,-w*.87],[x,h-.13,-w],[x,.43,-w],[x,.32,-w*.88]].map(([x,y,z])=>[x,y+lift,z]));
+ strips(rings,[shade(paint,.46),shade(paint,.73),shade(paint,1.08),shade(paint,1.20),shade(paint,1.12),shade(paint,.89),shade(paint,.68),shade(paint,.44)],A);
+ for(let f of [0,rings.length-1])poly(rings[f],'#8191a2',A);
+ let roof=(suv?1.76:1.54)+lift;
+ let cab=[[-(hatch?1.7:1.42),1+lift,.79],[-(hatch?1.43:.89),roof,.68],[-.27,roof+.03,.69],[-.19,roof+.03,.69],[.45,roof,.68],[1.22,.99+lift,.79]];
+ strips(cab.map(([x,y,w])=>[[x,1+lift,.82],[x,y,w],[x,y+.04,0],[x,y,-w],[x,1+lift,-.82]]),['#233c51',shade(paint,1.10),shade(paint,1.18),'#203549'],A);
+ for(let side of [-1,1]){
+ for(let k of [0,4]){let [x,y,w]=cab[k],[X,Y,V]=cab[k+1];poly([[x,y,w*side],[X,Y,V*side],[X,Y+.04,0],[x,y+.04,0]],'#486276',A)}
+ box(-.23,1.26+lift,side*.76,.084,.53,.09,'#17232f',A);
+ box(.84,1.06+lift,side*.99,.23,.12,.17,'#b2c3d0',A);
+ for(let x of [-.87,.14])box(x,.86+lift,side*.95,.18,.035,.03,'#3c4d5d',A);
+ for(let end of [-1,1])box(end*(L+.01),.71+lift,side*.57,.05,.12,.39,end>0?'#e0faff':'#ef4953',A)
+ }
+ box(L+.02,.53+lift,0,.06,.25,.8,'#16202a',A);
+ box(0,.38,0,3.25,.13,1.34,'#344452');
+ for(let side of [-1,1])for(let end of [-1,1]){
+ let x=end*(L-.82),z=side*(.93+t*.62);
+ function rim(k,r,b){let a=k*PI/16;return [x+r*cos(a),.43+r*sin(a),z+side*b]}
+ for(let k=0;k<32;k++){
+ poly([rim(k,.43,-.14),rim(k+1,.43,-.14),rim(k+1,.43,.14),rim(k,.43,.14)],k%2?'#1a2029':'#15191f');
+ for(let [r,R,b,col] of [[.43,.294,.15,'#0b1016'],[.294,.264,.16,'#c4cdd6'],[.264,.087,.17,k%4?'#29323b':'#a9b8c9'],[.087,0,.18,'#8293a1']])poly([rim(k,r,b),rim(k+1,r,b),rim(k+1,R,b),rim(k,R,b)],col)
+ }}
+ let base=ANCHORS[sys].map(([x,y,z])=>[x*L,y*(suv?1.82:1.58),z*.96]);
+ let markers=base.map(([x,y,z],k)=>{
+ let p=[x*(1-t)+(k-(base.length-1)/2)*.73*t,y+t*(.5+.2*(k%2)),z*(1-t)+1.55*t];
+ box(...p,.29,.25,.29,k===idx?'#7ddcff':'#536e87');return project(p)
+ });
+ faces.sort((a,b)=>a[2]-b[2]);for(let [q,col,depth,alpha] of faces){ctx.globalAlpha=alpha;ctx.beginPath();q.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#11192348';ctx.lineWidth=.7;ctx.stroke()}
+ ctx.globalAlpha=1;
+ markers.forEach(([u,v],i)=>{
+  const x=(i+1)*W/(base.length+1), y=30;
+  ctx.strokeStyle=i===idx?'#8cdfff':'#a3cbef77';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,49+i%2*13);ctx.lineTo(u,v);ctx.stroke();
+  ctx.beginPath();ctx.arc(u,v,4,0,2*PI);ctx.fillStyle=i===idx?'#98e0ff':'#88a9c1';ctx.fill();
+  const dot=dots[i];if(dot){dot.style.left=x+'px';dot.style.top=y+'px'}
+ });
+}
+
+function invalidate(){dirty=true;if(!frameId)frameId=requestAnimationFrame(frame)}
+function frame(time){frameId=0;const dt=last?Math.min(50,time-last):0;last=time;if(spinning&&!drag){yaw+=dt*.00042;dirty=true}if(Math.abs(t-goal)>.002){t+=(goal-t)*.16;dirty=true}else if(t!==goal){t=goal;dirty=true}if(dirty){dirty=false;draw()}if(spinning||t!==goal){frameId=requestAnimationFrame(frame)}else last=0}
+function setSpin(value){spinning=value;$('spin').setAttribute('aria-pressed',String(value));invalidate()}
+c.addEventListener('pointerdown',e=>{if(drag||e.button!==0||!e.isPrimary)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,kind:e.pointerType==='touch'?'pending':'mouse'};if(drag.kind==='mouse'){c.setPointerCapture(e.pointerId);setSpin(false)}});
+c.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(drag.kind==='pending'){if(Math.hypot(dx,dy)<8)return;if(Math.abs(dy)>=Math.abs(dx)){finish(e.pointerId);return}drag.kind='horizontal';c.setPointerCapture(e.pointerId);setSpin(false)}yaw=drag.yaw+dx*.012;if(drag.kind==='mouse')pitch=Math.max(.04,Math.min(1.05,drag.pitch+dy*.009));invalidate()});
+function finish(id){if(drag?.id!==id)return;drag=null;if(c.hasPointerCapture(id))c.releasePointerCapture(id);invalidate()}
+c.addEventListener('pointerup',e=>finish(e.pointerId));c.addEventListener('pointercancel',e=>finish(e.pointerId));c.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)drag=null});
+$('explode').onclick=()=>{goal=1-goal;$('explode').setAttribute('aria-pressed',String(!!goal));$('explode').textContent=goal?'Rearmar auto':'Separar piezas';invalidate()};$('reset').onclick=()=>{yaw=-.57;pitch=.32;zoom=1;invalidate()};$('spin').onclick=()=>setSpin(!spinning);$('plus').onclick=()=>{zoom=Math.min(1.8,zoom*1.15);invalidate()};$('minus').onclick=()=>{zoom=Math.max(.55,zoom/1.15);invalidate()};
+if(window.ResizeObserver)new ResizeObserver(invalidate).observe(c);else window.addEventListener('resize',invalidate);$('yr').textContent=new Date().getFullYear();setSpin(spinning);select(0);
+if(!ctx){$('overlay').textContent='El visor no está disponible. Podés elegir las piezas en el listado.'}
+</script></body></html>
