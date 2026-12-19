@@ -178,6 +178,19 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
   .hnav a:not(.btn){display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Taller: modos de visualización del conjunto */
+.stage{background:radial-gradient(ellipse at 50% 30%,#263a4b 0%,#14222f 45%,#0a1119 100%);border:1px solid #314556;box-shadow:inset 0 0 38px #0005}
+.viewer{box-shadow:0 16px 40px #0004}
+.visual-modes{display:flex;gap:4px;background:#0b1118;border:1px solid var(--line2);border-radius:12px;padding:4px;margin:0 0 .7rem}
+.visual-modes .btn{flex:1;padding:.55rem .45rem;border:0;background:transparent;font-size:.82rem;color:#a1b4c6;box-shadow:none}
+.visual-modes .btn[aria-pressed="true"]{background:#263b4b;color:#e5f8ff}
+.visual-modes[hidden],#real-stage[hidden],#schematic-stage[hidden],#real-credit[hidden],#schematic-controls[hidden],#back-car[hidden]{display:none!important}
+#real-stage{position:relative;min-height:320px;height:clamp(320px,38vw,470px);border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#405567,#14202b 72%);border:1px solid #314556}
+#real-stage model-viewer{display:block;width:100%;height:100%;--poster-color:transparent;touch-action:pan-y;--progress-bar-color:#4fd0ff}
+#real-status{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:1rem;color:#d6e9f5;background:#0b1721dd;font-size:.9rem;z-index:2}
+#real-status[hidden]{display:none}
+#real-credit{margin:.6rem 0 0;font-size:.78rem;color:#a6b9c9}
+@media(max-width:600px){#real-stage{min-height:0;height:clamp(220px,42vh,320px)}}
 </style>
 <style>@media(max-width:600px){canvas{height:clamp(220px,42vh,320px)}.dot{transform:none}}</style>
 </head>
@@ -223,11 +236,20 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
       </div>
       <div class="rail" id="systems" aria-label="Sistemas del auto"></div>
 
-      <div class="stage">
+      <div class="visual-modes" id="visual-modes" hidden aria-label="Vista del tren delantero">
+        <button type="button" class="btn" id="diagram-mode" aria-pressed="true">Despiece interactivo</button>
+        <button type="button" class="btn" id="real-mode" aria-pressed="false">Vista realista 3D</button>
+      </div>
+      <div class="stage" id="schematic-stage">
         <canvas id="view" tabindex="0" aria-label="Modelo 3D del vehículo. Arrastrá para girar y usá los botones para acercar. Los puntos numerados seleccionan piezas."></canvas>
         <div class="overlay" id="overlay"></div>
       </div>
 
+      <div id="real-stage" hidden>
+        <div id="real-status" role="status">Cargando modelo 3D…</div>
+      </div>
+      <p id="real-credit" hidden>Conjunto de una rueda delantera · modelo ilustrativo. Arrastrá para girar, pellizcá para acercar. <a href="https://mint.gg/free-3d-models/car-suspension-assembly" target="_blank" rel="noopener">Fuente: Mint, CC0 ↗</a>. Seleccioná piezas en el listado para cotizar.</p>
+      <div id="schematic-controls">
       <p class="hint">Arrastrá para girar · en celular deslizá a los lados · +/− para zoom</p>
       <div class="controls">
         <button class="btn" id="front-focus" aria-pressed="false">Ver tren delantero</button><button class="btn" id="explode" aria-pressed="false">Separar piezas</button>
@@ -235,6 +257,8 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
         <button class="btn" id="spin" aria-pressed="true">Giro automático</button>
       </div>
       <div class="paints" id="paints" aria-label="Color de pintura"></div>
+      </div>
+      <button class="btn" id="back-car" type="button" hidden style="margin-top:.65rem">Volver al auto completo</button>
       <p class="hint" id="view-note">Modelo esquemático · Proporciones según tipo de carrocería · Ubicaciones aproximadas</p>
     </div>
 
@@ -443,7 +467,7 @@ const CATALOG = {
 
 const car=$('car'), c=$('view'), ctx=c.getContext('2d'), {sin,cos,PI}=Math;
 const PAINTS=[['Plata','#b5c7d7'],['Azul','#468ac4'],['Rojo','#b74844'],['Blanco','#e4e6e6'],['Grafito','#627381'],['Verde','#6a9386']];
-let frontFocus=false,sys=0,idx=0,items=[],dots=[],paint=PAINTS[0][1],yaw=-.57,pitch=.32,zoom=1,t=0,goal=0,spinning=!matchMedia('(prefers-reduced-motion: reduce)').matches,drag=null,frameId=0,last=0,dirty=true;
+let realActive=false,realLoaded=false,realLoading=false,realInstance=null,realTimeout=0,frontFocus=false,sys=0,idx=0,items=[],dots=[],paint=PAINTS[0][1],yaw=-.57,pitch=.32,zoom=1,t=0,goal=0,spinning=!matchMedia('(prefers-reduced-motion: reduce)').matches,drag=null,frameId=0,last=0,dirty=true;
 function shade(h,m){let a=[1,3,5].map(i=>Math.min(255,Math.round(parseInt(h.slice(i,i+2),16)*m)));return '#'+a.map(x=>x.toString(16).padStart(2,'0')).join('')}
 Object.entries(CATALOG).forEach(([brand,models])=>{const g=document.createElement('optgroup');g.label=brand;models.forEach(model=>g.append(new Option(brand+' '+model,brand+' '+model)));car.append(g)});
 SYMPTOMS.forEach((p,i)=>$('sym').add(new Option(p[0],i)));
@@ -484,7 +508,9 @@ function draw(){
  }
  function joint(p,r,col){tube([p[0],p[1]-r*.58,p[2]],[p[0],p[1]+r*.58,p[2]],r,col,r*.8,10)}
  function pathTube(path,r,col,n=6){for(let i=1;i<path.length;i++)tube(path[i-1],path[i],r,col,r,n)}
- ctx.strokeStyle='#a6d6ff20';for(let r of [2.6,2.68,3.3]){ctx.beginPath();ctx.ellipse(W/2,H*.56+scale*.72*cos(pitch),scale*r,scale*r*sin(pitch),0,0,7);ctx.stroke()}
+ const groundY=H*.56+scale*.62*cos(pitch);
+ const shadow=ctx.createRadialGradient(W/2,groundY,0,W/2,groundY,scale*2.3);shadow.addColorStop(0,'#00000080');shadow.addColorStop(1,'#00000000');ctx.save();ctx.translate(W/2,groundY);ctx.scale(1,.42);ctx.translate(-W/2,-groundY);ctx.fillStyle=shadow;ctx.fillRect(W/2-scale*2.5,groundY-scale*2.5,scale*5,scale*5);ctx.restore();
+ ctx.strokeStyle='#8bc8ef16';ctx.lineWidth=1;for(let r of [2.1,2.65]){ctx.beginPath();ctx.ellipse(W/2,groundY,scale*r,scale*r*Math.max(.14,sin(pitch)),0,0,2*PI);ctx.stroke()}
  let lift=t*.94,A=1-t*.79;
  if(!frontFocus){
  let sections=[[-L,.78,.76],[-L+.28,.92,.97],[-1.16,.94,1.02],[-.7,.94,1.04],[0,.94,1.04],[.83,.94,1.01],[L-.32,.92,.9],[L,.79,.76]];
@@ -528,13 +554,15 @@ function draw(){
    tube(lo,piston,.081,chosen(0,'#526e83'),.077,12);tube(piston,top,.033,chosen(0,'#d4e1e8'),.033,8);
    tube([top[0],top[1]-.04,top[2]],[top[0],top[1]+.025,top[2]],.18,chosen(0,'#7b8e9d'),.17,12);
    tube(mix(lo,top,.28),mix(lo,top,.33),.18,chosen(0,'#7b8e9d'),.18,12);
-   let coil=[];for(let k=0;k<=40;k++){const q=k/40,p=mix(springA,springB,q),angle=q*10*PI;coil.push([p[0]+.145*cos(angle),p[1],p[2]+.145*sin(angle)+z*t*.08])}pathTube(coil,.024,chosen(1,'#d5a255'),5);
+   let coil=[];for(let k=0;k<=40;k++){const q=k/40,p=mix(springA,springB,q),angle=q*10*PI;coil.push([p[0]+.145*cos(angle),p[1],p[2]+.145*sin(angle)+z*t*.08])}pathTube(coil,.024,chosen(1,'#d75147'),5);
    const p1=[x-.44,.28,z*.32],p2=[x+.28,.28,z*.36],ball=[x,.29,z*.81],armCol=chosen(2,'#7893a5');
    poly([p1,p2,ball],armCol);tube(p1,ball,.055,armCol,.043,8);tube(p2,ball,.055,armCol,.045,8);tube(p1,p2,.048,armCol,.048,8);
    for(const u of [p1,p2]){tube([u[0]-.085,u[1],u[2]],[u[0]+.085,u[1],u[2]],.082,chosen(4,'#313e48'),.082,10);tube([u[0]-.105,u[1],u[2]],[u[0]+.105,u[1],u[2]],.035,chosen(4,metal),.035,8)}
    joint(ball,.075,chosen(3,'#a7bbc8'));tube(ball,lo,.037,chosen(3,metal),.037,8);
    box(x,.43,z*.854,.16,.25,.13,'#6b8292');tube([x,.43,z*.88],[x,.43,z*.99],.25,'#8b9da7',.25,24);tube([x,.43,z*.99],[x,.43,z*1.035],.105,'#d0dce1',.105,12);
-   box(x-.19,.57,z*.96,.13,.22,.13,'#bc7545');
+   box(x-.19,.57,z*.96,.13,.22,.13,'#d07346');
+   for(let k=0;k<5;k++){let a=k*2*PI/5,px=x+.066*cos(a),py=.43+.066*sin(a);tube([px,py,z*1.034],[px,py,z*1.075],.013,'#d2dde3',.013,8)}
+   for(let k=0;k<12;k++){let a=k*2*PI/12,px=x+.148*cos(a),py=.43+.148*sin(a);tube([px,py,z*.993],[px,py,z*1.000],.009,'#4b5a65',.009,7)}
    const outer=[x-.17,.50,z*.86],inner=[rx,ry,z*.60];
    tube(inner,outer,.031,chosen(6,'#b3bec8'),.031,8);joint(outer,.065,chosen(6,'#7896aa'));
    const stabil=[x+.10,.37,z*.52],linkTop=[x+.11,.90,z*.76];
@@ -549,7 +577,7 @@ function draw(){
  let p=[x*(1-t)+(k-(base.length-1)/2)*.73*t,y+t*(.5+.2*(k%2)),z*(1-t)+1.55*t];
  box(...p,.29,.25,.29,k===idx?'#7ddcff':'#536e87');return project(p)
  });
- faces.sort((a,b)=>a[2]-b[2]);for(let [q,col,depth,alpha] of faces){ctx.globalAlpha=alpha;ctx.beginPath();q.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#11192348';ctx.lineWidth=.7;ctx.stroke()}
+ faces.sort((a,b)=>a[2]-b[2]);for(let [q,col,depth,alpha] of faces){ctx.globalAlpha=alpha;ctx.beginPath();q.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#11192322';ctx.lineWidth=.35;ctx.stroke()}
  ctx.globalAlpha=1;
  markers.forEach(([u,v],i)=>{
   const x=(i+1)*W/(base.length+1), y=30;
@@ -559,7 +587,49 @@ function draw(){
  });
 }
 
-function syncFocus(){$('front-focus').setAttribute('aria-pressed',String(frontFocus));$('front-focus').textContent=frontFocus?'Ver auto completo':'Ver tren delantero';$('view-note').textContent=frontFocus?'Tren delantero genérico tipo MacPherson · Piezas y posiciones ilustrativas; varían según vehículo.':'Modelo esquemático · Proporciones según tipo de carrocería · Ubicaciones aproximadas'}
+function setReal(on){
+  realActive=Boolean(on&&frontFocus);
+  $('visual-modes').hidden=!frontFocus;
+  $('diagram-mode').setAttribute('aria-pressed',String(!realActive));
+  $('real-mode').setAttribute('aria-pressed',String(realActive));
+  $('schematic-stage').hidden=realActive;
+  $('schematic-controls').hidden=realActive;
+  $('real-stage').hidden=!realActive;
+  $('real-credit').hidden=!realActive;
+  $('back-car').hidden=!realActive;
+  $('view-note').hidden=realActive;
+  if(realActive){setSpin(false);if(!realLoaded&&!realLoading)loadReal()}
+  else invalidate();
+}
+function loadReal(){
+  realLoading=true;
+  const status=$('real-status');status.hidden=false;status.textContent='Cargando modelo 3D (2,2 MB)…';
+  function fail(){if(realLoaded)return;clearTimeout(realTimeout);realLoading=false;setReal(false);$('view-note').textContent='La vista realista no se pudo cargar. Seguí usando el despiece interactivo o volvé a intentarlo.';if(realInstance){realInstance.remove();realInstance=null}}
+  function mount(){
+    if(!realLoading||realInstance)return;
+    let el=document.createElement('model-viewer');realInstance=el;
+    el.setAttribute('alt','Suspensión delantera: amortiguador, espiral, disco, cáliper y brazos');
+    el.setAttribute('camera-controls','');el.setAttribute('touch-action','pan-y');
+    el.setAttribute('shadow-intensity','1');el.setAttribute('exposure','1.06');el.setAttribute('camera-orbit','36deg 72deg auto');
+    el.addEventListener('load',()=>{if(realInstance!==el)return;clearTimeout(realTimeout);realLoaded=true;realLoading=false;status.hidden=true},{once:true});
+    el.addEventListener('error',()=>{if(realInstance===el)fail()},{once:true});
+    $('real-stage').prepend(el);el.setAttribute('src','https://cdn.mint.gg/owned-artifacts/fbc9ec3f386df4c74d3aaf533287f8e7a5cecb6c6a18d7eb95389a13d13e98cc');
+  }
+  realTimeout=setTimeout(fail,25000);
+  if(customElements.get('model-viewer')){mount();return}
+  let script=document.getElementById('model-viewer-library');
+  if(!script){
+    script=document.createElement('script');script.id='model-viewer-library';script.type='module';
+    script.src='https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js';
+    script.integrity='sha384-wjsPzEO+lXOf7d9csIDfAQpPt2OKuUU3m0K9qsdKIuzX4N8czSF6hdh23eAbZa3p';script.crossOrigin='anonymous';
+    script.addEventListener('error',()=>{script.remove();fail()},{once:true});document.head.append(script);
+  }
+  customElements.whenDefined('model-viewer').then(mount,fail);
+}
+$('diagram-mode').onclick=()=>setReal(false);
+$('real-mode').onclick=()=>setReal(true);
+$('back-car').onclick=()=>{frontFocus=false;zoom=1;yaw=-.57;pitch=.32;syncFocus();invalidate()};
+function syncFocus(){setReal(false);$('front-focus').setAttribute('aria-pressed',String(frontFocus));$('front-focus').textContent=frontFocus?'Ver auto completo':'Ver tren delantero';$('view-note').textContent=frontFocus?'Tren delantero genérico tipo MacPherson · Piezas y posiciones ilustrativas; varían según vehículo.':'Modelo esquemático · Proporciones según tipo de carrocería · Ubicaciones aproximadas'}
 $('front-focus').onclick=()=>{if(sys!==5){select(5);return}frontFocus=!frontFocus;zoom=1;yaw=-.70;pitch=frontFocus?.48:.32;syncFocus();invalidate()};
 function invalidate(){dirty=true;if(!frameId)frameId=requestAnimationFrame(frame)}
 function frame(time){frameId=0;const dt=last?Math.min(50,time-last):0;last=time;if(spinning&&!drag){yaw+=dt*.00042;dirty=true}if(Math.abs(t-goal)>.002){t+=(goal-t)*.16;dirty=true}else if(t!==goal){t=goal;dirty=true}if(dirty){dirty=false;draw()}if(spinning||t!==goal){frameId=requestAnimationFrame(frame)}else last=0}
