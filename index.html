@@ -188,13 +188,13 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
 .visual-modes .btn{min-height:42px}
 #real-stage .real-preview{position:absolute;inset:0;padding:12px 12px 56px;display:grid;place-items:center}
 #real-preview[hidden],#real-controls[hidden],#photo-angles[hidden]{display:none!important}
-#real-preview img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 16px 16px #0005);border-radius:10px}
+#real-preview img{position:absolute;top:12px;left:12px;display:block;width:calc(100% - 24px);height:calc(100% - 68px);object-fit:contain;filter:drop-shadow(0 16px 16px #0005);border-radius:10px}
 #real-controls{position:absolute;inset:auto 12px 12px;display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap;z-index:3}
 #real-controls .btn{font-size:.77rem;padding:.45rem .65rem;background:#101c28e8}
 #photo-angles{display:flex;gap:4px;align-items:center}
 #photo-angles .btn[aria-pressed=true]{background:#12607c;border-color:#68cdef;color:#fff}
 #real-status{pointer-events:none}
-@media(max-width:600px){#real-stage .real-preview{padding:4px 8px 72px}#real-controls{inset:auto 8px 8px;justify-content:center}#real-controls .btn{font-size:.72rem;padding:.38rem .5rem}}
+@media(max-width:600px){#real-stage .real-preview{padding:4px 8px 72px}#real-preview img{top:4px;left:8px;width:calc(100% - 16px);height:calc(100% - 76px)}#real-controls{inset:auto 8px 8px;justify-content:center}#real-controls .btn{font-size:.72rem;padding:.38rem .5rem}}
 
 model-viewer[hidden]{display:none!important}
 .stage{background:radial-gradient(ellipse at 50% 30%,#263a4b 0%,#14222f 45%,#0a1119 100%);border:1px solid #314556;box-shadow:inset 0 0 38px #0005}
@@ -256,7 +256,7 @@ model-viewer[hidden]{display:none!important}
 
       <div class="visual-modes" id="visual-modes" hidden aria-label="Vista del tren delantero">
         <button type="button" class="btn" id="diagram-mode" aria-pressed="true">Despiece interactivo</button>
-        <button type="button" class="btn" id="real-mode" aria-pressed="false">Vista realista 3D</button>
+        <button type="button" class="btn" id="real-mode" aria-pressed="false">Vista realista</button>
       </div>
       <div class="stage" id="schematic-stage">
         <canvas id="view" tabindex="0" aria-label="Modelo 3D del vehículo. Arrastrá para girar y usá los botones para acercar. Los puntos numerados seleccionan piezas."></canvas>
