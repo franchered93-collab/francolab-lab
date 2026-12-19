@@ -186,6 +186,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
 .panel{border-color:#2c4051;box-shadow:0 12px 32px #0003}
 .panel .rail button{padding:.65rem .78rem;border-radius:10px}
 .visual-modes .btn{min-height:42px}
+#explorador{scroll-margin-top:86px}
 #real-stage .real-preview{position:absolute;inset:0;padding:12px 12px 56px;display:grid;place-items:center}
 #real-preview[hidden],#real-controls[hidden],#photo-angles[hidden]{display:none!important}
 #real-preview img{position:absolute;top:12px;left:12px;display:block;width:calc(100% - 24px);height:calc(100% - 68px);object-fit:contain;filter:drop-shadow(0 16px 16px #0005);border-radius:10px}
@@ -225,6 +226,7 @@ model-viewer[hidden]{display:none!important}
       <span>Mecánica Flatlands</span>
     </a>
     <nav class="hnav" aria-label="Secciones">
+      <a href="#explorador">Explorador</a>
       <a href="#consulta">Consulta</a>
       <a href="#proceso">Cómo trabajamos</a>
       <a href="#faq">Preguntas</a>
@@ -246,7 +248,7 @@ model-viewer[hidden]{display:none!important}
     </ul>
   </section>
 
-  <section class="wrap studio" aria-label="Explorador de fallas">
+  <section id="explorador" class="wrap studio" aria-label="Explorador de fallas">
     <div class="card viewer">
       <div class="vrow">
         <h2 class="viewer-title">Explorador del vehículo</h2>
@@ -686,6 +688,6 @@ c.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;let dx=e.c
 function finish(id){if(drag?.id!==id)return;drag=null;if(c.hasPointerCapture(id))c.releasePointerCapture(id);invalidate()}
 c.addEventListener('pointerup',e=>finish(e.pointerId));c.addEventListener('pointercancel',e=>finish(e.pointerId));c.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)drag=null});
 $('explode').onclick=()=>{goal=1-goal;$('explode').setAttribute('aria-pressed',String(!!goal));$('explode').textContent=goal?'Rearmar auto':'Separar piezas';invalidate()};$('reset').onclick=()=>{yaw=-.57;pitch=frontFocus?.48:.32;zoom=1;invalidate()};$('spin').onclick=()=>setSpin(!spinning);$('plus').onclick=()=>{zoom=Math.min(1.8,zoom*1.15);invalidate()};$('minus').onclick=()=>{zoom=Math.max(.55,zoom/1.15);invalidate()};
-if(window.ResizeObserver)new ResizeObserver(invalidate).observe(c);else window.addEventListener('resize',invalidate);$('yr').textContent=new Date().getFullYear();setSpin(spinning);select(0);
+if(window.ResizeObserver)new ResizeObserver(invalidate).observe(c);else window.addEventListener('resize',invalidate);$('yr').textContent=new Date().getFullYear();setSpin(spinning);select(new URLSearchParams(location.search).get('vista')==='auto'?0:5);
 if(!ctx){$('overlay').textContent='El visor no está disponible. Podés elegir las piezas en el listado.'}
 </script></body></html>
