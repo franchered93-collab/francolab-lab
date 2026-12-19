@@ -230,12 +230,12 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
 
       <p class="hint">Arrastrá para girar · en celular deslizá a los lados · +/− para zoom</p>
       <div class="controls">
-        <button class="btn" id="explode" aria-pressed="false">Separar piezas</button>
+        <button class="btn" id="front-focus" aria-pressed="false">Ver tren delantero</button><button class="btn" id="explode" aria-pressed="false">Separar piezas</button>
         <button class="btn" id="reset">Recentrar</button><button class="btn" id="minus" aria-label="Alejar">−</button><button class="btn" id="plus" aria-label="Acercar">+</button>
         <button class="btn" id="spin" aria-pressed="true">Giro automático</button>
       </div>
       <div class="paints" id="paints" aria-label="Color de pintura"></div>
-      <p class="hint">Modelo esquemático · Proporciones según tipo de carrocería · Ubicaciones aproximadas</p>
+      <p class="hint" id="view-note">Modelo esquemático · Proporciones según tipo de carrocería · Ubicaciones aproximadas</p>
     </div>
 
     <aside class="card panel" aria-live="polite">
@@ -367,7 +367,10 @@ const SYSTEMS = [
  ["Parrillas",210,250,185,"Guían el movimiento de la rueda."],
  ["Rótulas",110,140,95,"Articulan la suspensión."],
  ["Bujes",85,105,75,"Reducen vibraciones en las uniones."],
- ["Cremallera",320,380,290,"Convierte el giro del volante en dirección."]]],
+ ["Cremallera",320,380,290,"Convierte el giro del volante en dirección."],
+ ["Extremos de dirección",null,null,null,"Conectan la cremallera con las manguetas y permiten orientar las ruedas."],
+ ["Bieletas",null,null,null,"Vinculan la barra estabilizadora con la suspensión."],
+ ["Barra estabilizadora",null,null,null,"Limita la inclinación de la carrocería en las curvas."]]],
 ["Escape",[
  ["Múltiple de escape",180,215,160,"Recoge los gases del motor."],
  ["Catalizador",320,380,285,"Reduce gases contaminantes."],
@@ -440,13 +443,13 @@ const CATALOG = {
 
 const car=$('car'), c=$('view'), ctx=c.getContext('2d'), {sin,cos,PI}=Math;
 const PAINTS=[['Plata','#b5c7d7'],['Azul','#468ac4'],['Rojo','#b74844'],['Blanco','#e4e6e6'],['Grafito','#627381'],['Verde','#6a9386']];
-let sys=0,idx=0,items=[],dots=[],paint=PAINTS[0][1],yaw=-.57,pitch=.32,zoom=1,t=0,goal=0,spinning=!matchMedia('(prefers-reduced-motion: reduce)').matches,drag=null,frameId=0,last=0,dirty=true;
+let frontFocus=false,sys=0,idx=0,items=[],dots=[],paint=PAINTS[0][1],yaw=-.57,pitch=.32,zoom=1,t=0,goal=0,spinning=!matchMedia('(prefers-reduced-motion: reduce)').matches,drag=null,frameId=0,last=0,dirty=true;
 function shade(h,m){let a=[1,3,5].map(i=>Math.min(255,Math.round(parseInt(h.slice(i,i+2),16)*m)));return '#'+a.map(x=>x.toString(16).padStart(2,'0')).join('')}
 Object.entries(CATALOG).forEach(([brand,models])=>{const g=document.createElement('optgroup');g.label=brand;models.forEach(model=>g.append(new Option(brand+' '+model,brand+' '+model)));car.append(g)});
 SYMPTOMS.forEach((p,i)=>$('sym').add(new Option(p[0],i)));
 function buttons(root,names,active,action){root.replaceChildren();names.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',String(i===active));b.onclick=()=>action(i);root.append(b)})}
 function renderDots(){const root=$('overlay');root.replaceChildren();dots=SYSTEMS[sys][1].map((p,i)=>{const b=document.createElement('button');b.type='button';b.className='dot';b.textContent=i+1;b.title=p[0];b.setAttribute('aria-label',p[0]);b.setAttribute('aria-pressed',String(i===idx));b.onclick=()=>select(sys,i);root.append(b);return b})}
-function select(s,i=0){if(!SYSTEMS[s]?.[1][i])return;sys=s;idx=i;const [name,parts]=SYSTEMS[s],p=parts[i];buttons($('systems'),SYSTEMS.map(g=>g[0]),s,n=>select(n));buttons($('parts'),parts.map((x,k)=>(k+1)+' · '+x[0]),i,n=>select(s,n));$('system').textContent=name;$('piece').textContent=p[0];$('info').textContent=p[4];const row=document.createElement('div');row.className='prow';const title=document.createElement('span'),value=document.createElement('b');title.textContent='Valor orientativo';value.textContent=money(p[3]);row.append(title,value);$('prices').replaceChildren(row);renderDots();summary();invalidate()}
+function select(s,i=0){if(!SYSTEMS[s]?.[1][i])return;if(s!==sys){frontFocus=s===5;if(frontFocus){yaw=-.70;pitch=.48;zoom=1;t=goal=0;$('explode').textContent='Separar piezas';$('explode').setAttribute('aria-pressed','false')}syncFocus()}sys=s;idx=i;const [name,parts]=SYSTEMS[s],p=parts[i];buttons($('systems'),SYSTEMS.map(g=>g[0]),s,n=>select(n));buttons($('parts'),parts.map((x,k)=>(k+1)+' · '+x[0]),i,n=>select(s,n));$('system').textContent=name;$('piece').textContent=p[0];$('info').textContent=p[4];const row=document.createElement('div');row.className='prow';const title=document.createElement('span'),value=document.createElement('b');title.textContent='Valor orientativo';value.textContent=Number.isFinite(p[3])?money(p[3]):'A consultar';row.append(title,value);$('prices').replaceChildren(row);renderDots();summary();invalidate()}
 function summary(){const el=$('list');el.replaceChildren();items.forEach((p,k)=>{const row=document.createElement('div');row.className='item';const label=document.createElement('span');label.textContent=p.name;const b=document.createElement('button');b.type='button';b.textContent='Quitar';b.onclick=()=>{items.splice(k,1);summary()};row.append(label,b);el.append(row)});$('total').textContent=items.length?items.length+' componente(s) para presupuestar':'Seleccioná las piezas que querés consultar';const key=sys+':'+idx;$('add').disabled=items.some(p=>p.key===key);$('add').textContent=$('add').disabled?'✓ Agregado a mi consulta':'Agregar a mi consulta ＋';message()}
 const fields=['customer','phone','year','km','note'];
 function message(){const symptom=$('sym').value!==''?SYMPTOMS[Number($('sym').value)]?.[0]:'';let lines=['Hola, Mecánica Flatlands. Quisiera solicitar un presupuesto.','Vehículo: '+car.value,...fields.map((id,i)=>$(id).value.trim()?['Nombre','Teléfono','Año','Kilometraje','Detalles'][i]+': '+$(id).value.trim():''),symptom?'Síntoma: '+symptom:'',...items.map(p=>'- '+p.name)];$('send').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(lines.filter(Boolean).join('\n'));try{localStorage.setItem('flatlands-draft-v2',JSON.stringify({car:car.value,fields:fields.map(id=>$(id).value),sym:$('sym').value,items}))}catch{}}
@@ -458,10 +461,10 @@ function draw(){
  const W=c.clientWidth,H=c.clientHeight,d=Math.min(devicePixelRatio||1,1.5);
  if(!W||!H)return;
  const px=Math.round(W*d),py=Math.round(H*d);if(c.width!==px||c.height!==py){c.width=px;c.height=py}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);
- const scale=Math.min(W/6.1,H/3.9)*zoom/(1+.21*t),faces=[];
+ const scale=Math.min(W/(frontFocus?4.6:6.1),H/(frontFocus?3.1:3.9))*zoom/(1+.21*t),faces=[];
  const model=$('car').value, suv=/EcoSport|Duster|Tracker|Kuga|Territory|SUV|T-Cross|Taos|SW4|RAV4|Kicks|Tucson|Sportage|Renegade|Compass|HR-V|CR-V|Nivus|Santa Fe|X1|Q3|Hilux|Ranger|Amarok|Toro|Frontier|S10|Alaskan|Oroch|Strada|Maverick/i.test(model), hatch=/Uno|Palio|Mobi|Argo|Gol|Golf|Fox|Ka\b|Fiesta|Clio|Sandero|Kwid|206|207|208|C3\b|Etios|Yaris|March|Fit|HB20|Picanto|Swift|Onix|Agile|Polo/i.test(model), L=suv?2.25:hatch?2.03:2.3;
  function project([x,y,z]){
- let X=x*cos(yaw)+z*sin(yaw),Z=z*cos(yaw)-x*sin(yaw);
+ if(frontFocus)x-=L-.82;let X=x*cos(yaw)+z*sin(yaw),Z=z*cos(yaw)-x*sin(yaw);
  return [W/2+scale*X,H*.56-scale*((y-.72)*cos(pitch)-Z*sin(pitch)),Z*cos(pitch)+y*sin(pitch)]
  }
  function poly(v,col,alpha=1){let q=v.map(project);faces.push([q,col,q.reduce((a,p)=>a+p[2],0)/q.length,alpha])}
@@ -469,8 +472,21 @@ function draw(){
  let v=[];for(let u of [-1,1])for(let b of [-1,1])for(let e of [-1,1])v.push([x+u*w/2,y+b*h/2,z+e*l/2]);
  for(let f of [[0,1,3,2],[4,5,7,6],[0,4,6,2],[1,5,7,3],[2,3,7,6],[0,1,5,4]])poly(f.map(i=>v[i]),col,a)
  }
+ function tube(a,b,r,col,r2=r,n=10,alpha=1){
+ const v=b.map((x,i)=>x-a[i]),len=Math.hypot(...v);if(len<.0001)return;
+ const d=v.map(x=>x/len),ref=Math.abs(d[1])>.9?[1,0,0]:[0,1,0];
+ let u=[d[1]*ref[2]-d[2]*ref[1],d[2]*ref[0]-d[0]*ref[2],d[0]*ref[1]-d[1]*ref[0]],un=Math.hypot(...u);u=u.map(x=>x/un);
+ const w=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]];
+ const ring=(p,rr)=>Array.from({length:n},(_,i)=>p.map((x,k)=>x+rr*(u[k]*cos(i*2*PI/n)+w[k]*sin(i*2*PI/n))));
+ const A=ring(a,r),B=ring(b,r2);
+ for(let i=0;i<n;i++){let j=(i+1)%n;poly([A[i],A[j],B[j],B[i]],shade(col,.68+.43*(.5+.5*cos(i*2*PI/n-.8))),alpha)}
+ poly(A,shade(col,.8),alpha);poly(B,shade(col,1.1),alpha);
+ }
+ function joint(p,r,col){tube([p[0],p[1]-r*.58,p[2]],[p[0],p[1]+r*.58,p[2]],r,col,r*.8,10)}
+ function pathTube(path,r,col,n=6){for(let i=1;i<path.length;i++)tube(path[i-1],path[i],r,col,r,n)}
  ctx.strokeStyle='#a6d6ff20';for(let r of [2.6,2.68,3.3]){ctx.beginPath();ctx.ellipse(W/2,H*.56+scale*.72*cos(pitch),scale*r,scale*r*sin(pitch),0,0,7);ctx.stroke()}
  let lift=t*.94,A=1-t*.79;
+ if(!frontFocus){
  let sections=[[-L,.78,.76],[-L+.28,.92,.97],[-1.16,.94,1.02],[-.7,.94,1.04],[0,.94,1.04],[.83,.94,1.01],[L-.32,.92,.9],[L,.79,.76]];
  function strips(rings,colors,opacity){
  for(let k=1;k<rings.length;k++)for(let j=0;j<colors.length;j++){let p=rings[k-1],q=rings[k];poly([p[j],p[j+1],q[j+1],q[j]],colors[j],opacity)}
@@ -490,15 +506,46 @@ function draw(){
  }
  box(L+.02,.53+lift,0,.06,.25,.8,'#16202a',A);
  box(0,.38,0,3.25,.13,1.34,'#344452');
+ for(let k=0;k<4;k++)box(L+.065,.43+k*.063+lift,0,.028,.022,.70,'#a0b1c2',A);
+ for(let side of [-1,1]){box(-.33,.66+lift,side*.953,.021,.46,.023,'#2d3d4a',A);box(.78,.66+lift,side*.953,.021,.47,.023,'#2d3d4a',A);box(-L-.035,.66+lift,side*.55,.025,.07,.28,'#981f29',A)}
+ }
  for(let side of [-1,1])for(let end of [-1,1]){
- let x=end*(L-.82),z=side*(.93+t*.62);
+ if(frontFocus&&end<0)continue;let x=end*(L-.82),z=side*(.93+t*.79+(frontFocus?.49:0));const wheelAlpha=frontFocus?(.22+.78*t):1;
  function rim(k,r,b){let a=k*PI/16;return [x+r*cos(a),.43+r*sin(a),z+side*b]}
  for(let k=0;k<32;k++){
- poly([rim(k,.43,-.14),rim(k+1,.43,-.14),rim(k+1,.43,.14),rim(k,.43,.14)],k%2?'#1a2029':'#15191f');
- for(let [r,R,b,col] of [[.43,.294,.15,'#0b1016'],[.294,.264,.16,'#c4cdd6'],[.264,.087,.17,k%4?'#29323b':'#a9b8c9'],[.087,0,.18,'#8293a1']])poly([rim(k,r,b),rim(k+1,r,b),rim(k+1,R,b),rim(k,R,b)],col)
+ poly([rim(k,.43,-.14),rim(k+1,.43,-.14),rim(k+1,.43,.14),rim(k,.43,.14)],k%2?'#1a2029':'#15191f',wheelAlpha);
+ for(let [r,R,b,col] of [[.43,.294,.15,'#0b1016'],[.294,.264,.16,'#c4cdd6'],[.264,.087,.17,k%4?'#29323b':'#a9b8c9'],[.087,0,.18,'#8293a1']])poly([rim(k,r,b),rim(k+1,r,b),rim(k+1,R,b),rim(k,R,b)],col,wheelAlpha)
  }}
- let base=ANCHORS[sys].map(([x,y,z])=>[x*L,y*(suv?1.82:1.58),z*.96]);
+ // Tren delantero genérico MacPherson: geometría ilustrativa.
+ const frontX=L-.82,metal='#a5bdcb',chosen=(i,col)=>sys===5&&idx===i?'#78e2ff':col,frontAnchors=[];
+ if(sys===5||frontFocus){
+  const x=frontX,rx=x-.48,ry=.52+t*.15;
+  box(x-.15,.20,0,.93,.14,1.22,'#3b5363');box(x-.52,.24,0,.18,.18,1.32,'#3b5363');
+  tube([rx,ry,-.58],[rx,ry,.58],.085,chosen(5,'#7e96a7'),.085,12);box(rx,ry+.07,0,.24,.17,.28,chosen(5,'#9bacba'));frontAnchors[5]=[rx,ry,0];
+  for(const side of [-1,1]){
+   const z=side,lo=[x,.43,z*.82],top=[x-.12,1.42+t*.23,z*.60],mix=(a,b,p)=>a.map((v,i)=>v+(b[i]-v)*p);
+   const piston=mix(lo,top,.64),springA=mix(lo,top,.31),springB=mix(lo,top,.82);
+   tube(lo,piston,.081,chosen(0,'#526e83'),.077,12);tube(piston,top,.033,chosen(0,'#d4e1e8'),.033,8);
+   tube([top[0],top[1]-.04,top[2]],[top[0],top[1]+.025,top[2]],.18,chosen(0,'#7b8e9d'),.17,12);
+   tube(mix(lo,top,.28),mix(lo,top,.33),.18,chosen(0,'#7b8e9d'),.18,12);
+   let coil=[];for(let k=0;k<=40;k++){const q=k/40,p=mix(springA,springB,q),angle=q*10*PI;coil.push([p[0]+.145*cos(angle),p[1],p[2]+.145*sin(angle)+z*t*.08])}pathTube(coil,.024,chosen(1,'#d5a255'),5);
+   const p1=[x-.44,.28,z*.32],p2=[x+.28,.28,z*.36],ball=[x,.29,z*.81],armCol=chosen(2,'#7893a5');
+   poly([p1,p2,ball],armCol);tube(p1,ball,.055,armCol,.043,8);tube(p2,ball,.055,armCol,.045,8);tube(p1,p2,.048,armCol,.048,8);
+   for(const u of [p1,p2]){tube([u[0]-.085,u[1],u[2]],[u[0]+.085,u[1],u[2]],.082,chosen(4,'#313e48'),.082,10);tube([u[0]-.105,u[1],u[2]],[u[0]+.105,u[1],u[2]],.035,chosen(4,metal),.035,8)}
+   joint(ball,.075,chosen(3,'#a7bbc8'));tube(ball,lo,.037,chosen(3,metal),.037,8);
+   box(x,.43,z*.854,.16,.25,.13,'#6b8292');tube([x,.43,z*.88],[x,.43,z*.99],.25,'#8b9da7',.25,24);tube([x,.43,z*.99],[x,.43,z*1.035],.105,'#d0dce1',.105,12);
+   box(x-.19,.57,z*.96,.13,.22,.13,'#bc7545');
+   const outer=[x-.17,.50,z*.86],inner=[rx,ry,z*.60];
+   tube(inner,outer,.031,chosen(6,'#b3bec8'),.031,8);joint(outer,.065,chosen(6,'#7896aa'));
+   const stabil=[x+.10,.37,z*.52],linkTop=[x+.11,.90,z*.76];
+   tube(stabil,linkTop,.029,chosen(7,'#c8a168'),.029,8);joint(stabil,.053,chosen(7,metal));joint(linkTop,.053,chosen(7,metal));
+   if(side===1){frontAnchors[0]=mix(lo,top,.21);frontAnchors[1]=mix(springA,springB,.56);frontAnchors[2]=[(p1[0]+p2[0]+ball[0])/3,.28,.5];frontAnchors[3]=ball;frontAnchors[4]=p1;frontAnchors[6]=outer;frontAnchors[7]=mix(stabil,linkTop,.50)}
+  }
+  pathTube([[x+.10,.37,-.52],[x+.35,.35,-.40],[x+.35,.35,.40],[x+.10,.37,.52]],.041,chosen(8,'#b38b58'),8);frontAnchors[8]=[x+.35,.35,0];
+ }
+ let base=sys===5?frontAnchors:ANCHORS[sys].map(([x,y,z])=>[x*L,y*(suv?1.82:1.58),z*.96]);
  let markers=base.map(([x,y,z],k)=>{
+ if(sys===5)return project([x,y,z]);
  let p=[x*(1-t)+(k-(base.length-1)/2)*.73*t,y+t*(.5+.2*(k%2)),z*(1-t)+1.55*t];
  box(...p,.29,.25,.29,k===idx?'#7ddcff':'#536e87');return project(p)
  });
@@ -512,6 +559,8 @@ function draw(){
  });
 }
 
+function syncFocus(){$('front-focus').setAttribute('aria-pressed',String(frontFocus));$('front-focus').textContent=frontFocus?'Ver auto completo':'Ver tren delantero';$('view-note').textContent=frontFocus?'Tren delantero genérico tipo MacPherson · Piezas y posiciones ilustrativas; varían según vehículo.':'Modelo esquemático · Proporciones según tipo de carrocería · Ubicaciones aproximadas'}
+$('front-focus').onclick=()=>{if(sys!==5){select(5);return}frontFocus=!frontFocus;zoom=1;yaw=-.70;pitch=frontFocus?.48:.32;syncFocus();invalidate()};
 function invalidate(){dirty=true;if(!frameId)frameId=requestAnimationFrame(frame)}
 function frame(time){frameId=0;const dt=last?Math.min(50,time-last):0;last=time;if(spinning&&!drag){yaw+=dt*.00042;dirty=true}if(Math.abs(t-goal)>.002){t+=(goal-t)*.16;dirty=true}else if(t!==goal){t=goal;dirty=true}if(dirty){dirty=false;draw()}if(spinning||t!==goal){frameId=requestAnimationFrame(frame)}else last=0}
 function setSpin(value){spinning=value;$('spin').setAttribute('aria-pressed',String(value));invalidate()}
@@ -519,7 +568,7 @@ c.addEventListener('pointerdown',e=>{if(drag||e.button!==0||!e.isPrimary)return;
 c.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(drag.kind==='pending'){if(Math.hypot(dx,dy)<8)return;if(Math.abs(dy)>=Math.abs(dx)){finish(e.pointerId);return}drag.kind='horizontal';c.setPointerCapture(e.pointerId);setSpin(false)}yaw=drag.yaw+dx*.012;if(drag.kind==='mouse')pitch=Math.max(.04,Math.min(1.05,drag.pitch+dy*.009));invalidate()});
 function finish(id){if(drag?.id!==id)return;drag=null;if(c.hasPointerCapture(id))c.releasePointerCapture(id);invalidate()}
 c.addEventListener('pointerup',e=>finish(e.pointerId));c.addEventListener('pointercancel',e=>finish(e.pointerId));c.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)drag=null});
-$('explode').onclick=()=>{goal=1-goal;$('explode').setAttribute('aria-pressed',String(!!goal));$('explode').textContent=goal?'Rearmar auto':'Separar piezas';invalidate()};$('reset').onclick=()=>{yaw=-.57;pitch=.32;zoom=1;invalidate()};$('spin').onclick=()=>setSpin(!spinning);$('plus').onclick=()=>{zoom=Math.min(1.8,zoom*1.15);invalidate()};$('minus').onclick=()=>{zoom=Math.max(.55,zoom/1.15);invalidate()};
+$('explode').onclick=()=>{goal=1-goal;$('explode').setAttribute('aria-pressed',String(!!goal));$('explode').textContent=goal?'Rearmar auto':'Separar piezas';invalidate()};$('reset').onclick=()=>{yaw=-.57;pitch=frontFocus?.48:.32;zoom=1;invalidate()};$('spin').onclick=()=>setSpin(!spinning);$('plus').onclick=()=>{zoom=Math.min(1.8,zoom*1.15);invalidate()};$('minus').onclick=()=>{zoom=Math.max(.55,zoom/1.15);invalidate()};
 if(window.ResizeObserver)new ResizeObserver(invalidate).observe(c);else window.addEventListener('resize',invalidate);$('yr').textContent=new Date().getFullYear();setSpin(spinning);select(0);
 if(!ctx){$('overlay').textContent='El visor no está disponible. Podés elegir las piezas en el listado.'}
 </script></body></html>
