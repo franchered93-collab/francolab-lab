@@ -88,7 +88,7 @@ header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rg
 .chips li{font:600 .78rem/1 var(--mono);letter-spacing:.04em;color:#a7bccd;border:1px solid var(--line2);background:var(--surf);border-radius:999px;padding:.5rem .8rem}
 .chips li::before{content:"● ";color:#3ddc97}
 
-.studio{display:grid;grid-template-columns:1.65fr 1fr;gap:1rem;align-items:start;margin:1.6rem 0 0}
+.studio{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1rem;align-items:start;margin:1.6rem auto 0}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem;min-width:0}
 .viewer{background:radial-gradient(120% 90% at 50% 0%,#1a2733,#0b1016 72%)}
 .vrow{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;margin-bottom:.7rem}
@@ -179,6 +179,24 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* Taller: modos de visualización del conjunto */
+.viewer-title{font-size:1.25rem;letter-spacing:-.025em}
+.hero{padding:clamp(1.7rem,4vw,3.2rem) 0 .3rem}
+.hero h1{max-width:790px;line-height:1.04}
+.vrow select{margin-top:.2rem}
+.panel{border-color:#2c4051;box-shadow:0 12px 32px #0003}
+.panel .rail button{padding:.65rem .78rem;border-radius:10px}
+.visual-modes .btn{min-height:42px}
+#real-stage .real-preview{position:absolute;inset:0;padding:12px 12px 56px;display:grid;place-items:center}
+#real-preview[hidden],#real-controls[hidden],#photo-angles[hidden]{display:none!important}
+#real-preview img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 16px 16px #0005);border-radius:10px}
+#real-controls{position:absolute;inset:auto 12px 12px;display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap;z-index:3}
+#real-controls .btn{font-size:.77rem;padding:.45rem .65rem;background:#101c28e8}
+#photo-angles{display:flex;gap:4px;align-items:center}
+#photo-angles .btn[aria-pressed=true]{background:#12607c;border-color:#68cdef;color:#fff}
+#real-status{pointer-events:none}
+@media(max-width:600px){#real-stage .real-preview{padding:4px 8px 72px}#real-controls{inset:auto 8px 8px;justify-content:center}#real-controls .btn{font-size:.72rem;padding:.38rem .5rem}}
+
+model-viewer[hidden]{display:none!important}
 .stage{background:radial-gradient(ellipse at 50% 30%,#263a4b 0%,#14222f 45%,#0a1119 100%);border:1px solid #314556;box-shadow:inset 0 0 38px #0005}
 .viewer{box-shadow:0 16px 40px #0004}
 .visual-modes{display:flex;gap:4px;background:#0b1118;border:1px solid var(--line2);border-radius:12px;padding:4px;margin:0 0 .7rem}
@@ -218,8 +236,8 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
 <main id="main">
   <section class="wrap hero">
     <p class="eyebrow">Taller mecánico · Córdoba Capital</p>
-    <h1>¿Qué le pasa a tu auto?</h1>
-    <p class="lead">Elegí tu vehículo, ubicá la pieza sobre el modelo y armá la consulta. Te contestamos con un presupuesto concreto, no con un "traelo y vemos".</p>
+    <h1>Diagnóstico y presupuesto <span style="color:#8bdbf9">para tu auto.</span></h1>
+    <p class="lead">Elegí tu vehículo, explorá sus sistemas y seleccioná las piezas que querés revisar. Enviá tu consulta al taller por WhatsApp.</p>
     <ul class="chips">
       <li>Presupuesto sin cargo</li>
       <li>Turnos en 24 h</li>
@@ -231,7 +249,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
   <section class="wrap studio" aria-label="Explorador de fallas">
     <div class="card viewer">
       <div class="vrow">
-        <span class="tag">Modelo 3D interactivo</span>
+        <h2 class="viewer-title">Explorador del vehículo</h2>
         <select id="car" aria-label="Elegí tu vehículo"></select>
       </div>
       <div class="rail" id="systems" aria-label="Sistemas del auto"></div>
@@ -246,9 +264,19 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
       </div>
 
       <div id="real-stage" hidden>
-        <div id="real-status" role="status">Cargando modelo 3D…</div>
+        <div class="real-preview" id="real-preview"><img id="real-image" alt="Vista detallada de la suspensión delantera con espiral roja y cáliper azul" decoding="async" loading="lazy"></div>
+        <div id="real-status" role="status" hidden></div>
+        <div id="real-controls">
+          <div id="photo-angles" role="group" aria-label="Ángulo de la imagen">
+            <button class="btn" type="button" data-angle="0" aria-pressed="true">Perspectiva</button>
+            <button class="btn" type="button" data-angle="1" aria-pressed="false">Frente</button>
+            <button class="btn" type="button" data-angle="2" aria-pressed="false">Lateral</button>
+            <button class="btn" type="button" data-angle="3" aria-pressed="false">Atrás</button>
+          </div>
+          <button class="btn" id="activate-3d" type="button">Girar en 3D</button>
+        </div>
       </div>
-      <p id="real-credit" hidden>Conjunto de una rueda delantera · modelo ilustrativo. Arrastrá para girar, pellizcá para acercar. <a href="https://mint.gg/free-3d-models/car-suspension-assembly" target="_blank" rel="noopener">Fuente: Mint, CC0 ↗</a>. Seleccioná piezas en el listado para cotizar.</p>
+      <p id="real-credit" hidden>Conjunto ilustrativo de una rueda delantera. Elegí un ángulo o activá el giro 3D si tu dispositivo lo admite. <a href="https://mint.gg/free-3d-models/car-suspension-assembly" target="_blank" rel="noopener">Fuente: Mint, CC0 ↗</a>. Seleccioná piezas en el listado para cotizar.</p>
       <div id="schematic-controls">
       <p class="hint">Arrastrá para girar · en celular deslizá a los lados · +/− para zoom</p>
       <div class="controls">
@@ -598,20 +626,39 @@ function setReal(on){
   $('real-credit').hidden=!realActive;
   $('back-car').hidden=!realActive;
   $('view-note').hidden=realActive;
-  if(realActive){setSpin(false);if(!realLoaded&&!realLoading)loadReal()}
+  if(realActive){setSpin(false);if(!realLoading)showPhoto(0)}
   else invalidate();
 }
+const PHOTO_ROOT='https://mint.gg/free-3d-models/car-suspension-assembly';
+const PHOTO_SUFFIX=['-transparent.webp','-front.webp','-side.webp','-back.webp'];
+function showPhoto(i){
+ const img=$('real-image');const url=PHOTO_ROOT+PHOTO_SUFFIX[i];if(img.getAttribute('src')!==url)img.src=url;
+ $('real-preview').hidden=false;$('photo-angles').hidden=false;
+ $('activate-3d').textContent='Girar en 3D';$('activate-3d').disabled=false;
+ $('real-status').hidden=true;if(realInstance)realInstance.hidden=true;
+ [...$('photo-angles').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+}
+$('real-image').onerror=()=>{setReal(false);$('view-note').textContent='La imagen externa no está disponible. Podés seguir explorando el modelo interactivo.'};
+[...$('photo-angles').children].forEach((b,i)=>b.onclick=()=>showPhoto(i));
+function supportsGL(){try{const probe=document.createElement('canvas'),gl=probe.getContext('webgl2')||probe.getContext('webgl');if(!gl)return false;gl.getExtension('WEBGL_lose_context')?.loseContext();return true}catch{return false}}
+$('activate-3d').onclick=()=>{
+ if(realLoading)return;
+ if(realLoaded&&realInstance&&!realInstance.hidden){showPhoto(0);return}
+ if(realLoaded&&realInstance){realInstance.hidden=false;$('real-preview').hidden=true;$('photo-angles').hidden=true;$('activate-3d').textContent='Ver imágenes';return}
+ if(!supportsGL()){$('real-credit').firstChild.textContent='Tu dispositivo no admite giro 3D. Elegí los cuatro ángulos o usá el despiece interactivo. ';return}
+ loadReal()
+};
 function loadReal(){
-  realLoading=true;
+  realLoading=true;$('activate-3d').disabled=true;
   const status=$('real-status');status.hidden=false;status.textContent='Cargando modelo 3D (2,2 MB)…';
-  function fail(){if(realLoaded)return;clearTimeout(realTimeout);realLoading=false;setReal(false);$('view-note').textContent='La vista realista no se pudo cargar. Seguí usando el despiece interactivo o volvé a intentarlo.';if(realInstance){realInstance.remove();realInstance=null}}
+  function fail(){if(realLoaded)return;clearTimeout(realTimeout);realLoading=false;if(realInstance){realInstance.remove();realInstance=null}showPhoto(0);$('real-credit').firstChild.textContent='No se pudo activar el giro 3D. Las imágenes y el despiece siguen disponibles. '}
   function mount(){
     if(!realLoading||realInstance)return;
     let el=document.createElement('model-viewer');realInstance=el;
     el.setAttribute('alt','Suspensión delantera: amortiguador, espiral, disco, cáliper y brazos');
     el.setAttribute('camera-controls','');el.setAttribute('touch-action','pan-y');
     el.setAttribute('shadow-intensity','1');el.setAttribute('exposure','1.06');el.setAttribute('camera-orbit','36deg 72deg auto');
-    el.addEventListener('load',()=>{if(realInstance!==el)return;clearTimeout(realTimeout);realLoaded=true;realLoading=false;status.hidden=true},{once:true});
+    el.addEventListener('load',()=>{if(realInstance!==el)return;clearTimeout(realTimeout);realLoaded=true;realLoading=false;status.hidden=true;$('real-preview').hidden=true;$('photo-angles').hidden=true;$('activate-3d').disabled=false;$('activate-3d').textContent='Ver imágenes'},{once:true});
     el.addEventListener('error',()=>{if(realInstance===el)fail()},{once:true});
     $('real-stage').prepend(el);el.setAttribute('src','https://cdn.mint.gg/owned-artifacts/fbc9ec3f386df4c74d3aaf533287f8e7a5cecb6c6a18d7eb95389a13d13e98cc');
   }
@@ -629,7 +676,7 @@ function loadReal(){
 $('diagram-mode').onclick=()=>setReal(false);
 $('real-mode').onclick=()=>setReal(true);
 $('back-car').onclick=()=>{frontFocus=false;zoom=1;yaw=-.57;pitch=.32;syncFocus();invalidate()};
-function syncFocus(){setReal(false);$('front-focus').setAttribute('aria-pressed',String(frontFocus));$('front-focus').textContent=frontFocus?'Ver auto completo':'Ver tren delantero';$('view-note').textContent=frontFocus?'Tren delantero genérico tipo MacPherson · Piezas y posiciones ilustrativas; varían según vehículo.':'Modelo esquemático · Proporciones según tipo de carrocería · Ubicaciones aproximadas'}
+function syncFocus(){setReal(frontFocus);$('front-focus').setAttribute('aria-pressed',String(frontFocus));$('front-focus').textContent=frontFocus?'Ver auto completo':'Ver tren delantero';$('view-note').textContent=frontFocus?'Tren delantero genérico tipo MacPherson · Piezas y posiciones ilustrativas; varían según vehículo.':'Modelo esquemático · Proporciones según tipo de carrocería · Ubicaciones aproximadas'}
 $('front-focus').onclick=()=>{if(sys!==5){select(5);return}frontFocus=!frontFocus;zoom=1;yaw=-.70;pitch=frontFocus?.48:.32;syncFocus();invalidate()};
 function invalidate(){dirty=true;if(!frameId)frameId=requestAnimationFrame(frame)}
 function frame(time){frameId=0;const dt=last?Math.min(50,time-last):0;last=time;if(spinning&&!drag){yaw+=dt*.00042;dirty=true}if(Math.abs(t-goal)>.002){t+=(goal-t)*.16;dirty=true}else if(t!==goal){t=goal;dirty=true}if(dirty){dirty=false;draw()}if(spinning||t!==goal){frameId=requestAnimationFrame(frame)}else last=0}
