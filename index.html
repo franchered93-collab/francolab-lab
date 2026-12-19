@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mecánica Flatlands · Diagnóstico y presupuesto en Córdoba</title>
-<meta name="description" content="Taller mecánico en Córdoba. Elegí el sistema, ubicá la pieza y armá tu consulta en un minuto. Presupuesto real por WhatsApp, sin vueltas.">
+<meta name="description" content="Taller mecánico en Córdoba. Elegí tu vehículo, ubicá la pieza sobre un modelo 3D y armá tu consulta en un minuto. Presupuesto real por WhatsApp.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://franchered93-collab.github.io/francolab-lab/">
 <meta name="theme-color" content="#07090c">
@@ -16,30 +16,19 @@
 <meta property="og:description" content="Ubicá la falla sobre el auto, armá tu consulta y recibí presupuesto real por WhatsApp.">
 <meta property="og:url" content="https://franchered93-collab.github.io/francolab-lab/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Mecánica Flatlands · Córdoba">
-<meta name="twitter:description" content="Diagnóstico guiado y presupuesto por WhatsApp.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307090c'/%3E%3Cpath d='M6 21l4-11h4l-4 11zm8 0l4-11h4l-4 11z' fill='%234fd0ff'/%3E%3C/svg%3E">
 
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "AutoRepair",
-  "name": "Mecánica Flatlands",
-  "description": "Taller mecánico en Córdoba, Argentina. Diagnóstico guiado y presupuesto por WhatsApp.",
-  "url": "https://franchered93-collab.github.io/francolab-lab/",
-  "telephone": "+5493513744816",
-  "priceRange": "$$",
-  "areaServed": { "@type": "City", "name": "Córdoba" },
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Córdoba",
-    "addressRegion": "Córdoba",
-    "addressCountry": "AR"
-  },
-  "openingHoursSpecification": [
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "08:00", "closes": "18:00" },
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "08:00", "closes": "13:00" }
-  ]
+  "@context":"https://schema.org","@type":"AutoRepair","name":"Mecánica Flatlands",
+  "description":"Taller mecánico en Córdoba, Argentina. Diagnóstico guiado y presupuesto por WhatsApp.",
+  "url":"https://franchered93-collab.github.io/francolab-lab/",
+  "telephone":"+5493513744816","priceRange":"$$",
+  "areaServed":{"@type":"City","name":"Córdoba"},
+  "address":{"@type":"PostalAddress","addressLocality":"Córdoba","addressRegion":"Córdoba","addressCountry":"AR"},
+  "openingHoursSpecification":[
+    {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"18:00"},
+    {"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"08:00","closes":"13:00"}]
 }
 </script>
 
@@ -51,7 +40,6 @@
   --r:16px; --ease:cubic-bezier(.22,.8,.3,1);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
 body{
   margin:0; background:var(--bg); color:var(--tx); color-scheme:dark;
   font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
@@ -60,91 +48,82 @@ body{
     radial-gradient(700px 420px at 8% 4%, rgba(255,207,107,.06), transparent 60%);
   background-attachment:fixed;
 }
-img,canvas{max-width:100%}
 a{color:var(--acc);text-decoration:none}
 a:hover{text-decoration:underline}
 h1,h2,h3{line-height:1.1;letter-spacing:-.03em;margin:0}
 h1{font-size:clamp(2rem,5.4vw,3.4rem)}
+h2{font-size:clamp(1.4px,2.6vw,2rem)}
 h2{font-size:clamp(1.4rem,2.6vw,2rem)}
 h3{font-size:1.15rem;letter-spacing:-.01em}
 p{margin:.6rem 0 1rem;color:var(--mut)}
 strong{color:var(--acc)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:8px}
-
-.skip{position:absolute;left:-999px;top:8px;background:var(--acc);color:var(--acc-ink);
-  padding:.6rem 1rem;border-radius:10px;font-weight:700;z-index:99}
+.skip{position:absolute;left:-999px;top:8px;background:var(--acc);color:var(--acc-ink);padding:.6rem 1rem;border-radius:10px;font-weight:700;z-index:99}
 .skip:focus{left:8px}
-
 .wrap{width:min(1180px,92%);margin-inline:auto}
 
-header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);
-  background:rgba(7,9,12,.82);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rgba(7,9,12,.82);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:.6rem;font-weight:800;letter-spacing:-.02em;color:var(--tx)}
 .brand:hover{text-decoration:none}
-.brand svg{flex:none}
-.brand span{font-size:1.02rem}
 .hnav{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
 .hnav a{padding:.45rem .7rem;border-radius:9px;color:var(--mut);font-size:.9rem}
 .hnav a:hover{color:var(--tx);background:var(--surf2);text-decoration:none}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
-  font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--line2);
-  background:var(--surf2);color:var(--tx);padding:.7rem 1.05rem;cursor:pointer;
-  transition:transform .15s var(--ease),background .2s,border-color .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font:inherit;font-weight:700;
+  border-radius:12px;border:1px solid var(--line2);background:var(--surf2);color:var(--tx);
+  padding:.7rem 1.05rem;cursor:pointer;transition:transform .15s var(--ease),background .2s,border-color .2s}
 .btn:hover{background:#1a2532;border-color:#3d5266;transform:translateY(-1px)}
-.btn:active{transform:translateY(0)}
 .btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
-.btn-primary{background:linear-gradient(150deg,#8ae4ff,var(--acc) 45%,#2fb6e6);
-  color:var(--acc-ink);border-color:transparent;box-shadow:0 8px 24px -10px rgba(79,208,255,.65)}
+.btn-primary{background:linear-gradient(150deg,#8ae4ff,var(--acc) 45%,#2fb6e6);color:var(--acc-ink);border-color:transparent;box-shadow:0 8px 24px -10px rgba(79,208,255,.65)}
 .btn-primary:hover{background:linear-gradient(150deg,#a5ebff,#63d8ff 45%,#3cc3f2)}
 .btn-wa{background:#123c2c;border-color:#1d6b4f;color:#8ff0c4}
 .btn-wa:hover{background:#17503a;border-color:#2a8a66}
-.btn-ghost{background:transparent}
 
 .hero{padding:clamp(2rem,6vw,4.2rem) 0 1rem}
-.eyebrow{font:700 .72rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--acc);
-  display:inline-flex;align-items:center;gap:.5rem;margin-bottom:1rem}
+.eyebrow{font:700 .72rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--acc);display:inline-flex;align-items:center;gap:.5rem;margin-bottom:1rem}
 .eyebrow::before{content:"";width:26px;height:2px;background:var(--acc);border-radius:2px}
 .hero p.lead{font-size:clamp(1rem,1.7vw,1.2rem);max-width:56ch;color:#a9bacb}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.3rem 0 0;padding:0;list-style:none}
-.chips li{font:600 .78rem/1 var(--mono);letter-spacing:.04em;color:#a7bccd;
-  border:1px solid var(--line2);background:var(--surf);border-radius:999px;padding:.5rem .8rem}
+.chips li{font:600 .78rem/1 var(--mono);letter-spacing:.04em;color:#a7bccd;border:1px solid var(--line2);background:var(--surf);border-radius:999px;padding:.5rem .8rem}
 .chips li::before{content:"● ";color:#3ddc97}
 
-.studio{display:grid;grid-template-columns:1.6fr 1fr;gap:1rem;align-items:start;margin:1.6rem 0 0}
+.studio{display:grid;grid-template-columns:1.65fr 1fr;gap:1rem;align-items:start;margin:1.6rem 0 0}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem;min-width:0}
-.viewer{background:radial-gradient(120% 90% at 50% 0%,#1a2733,#0c1219 70%)}
-
+.viewer{background:radial-gradient(120% 90% at 50% 0%,#1a2733,#0b1016 72%)}
 .vrow{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;margin-bottom:.7rem}
 .tag{font:700 .68rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#7f95a8}
-select,input,textarea{font:inherit;color:inherit;background:var(--surf2);border:1px solid var(--line2);
-  border-radius:11px;padding:.6rem .7rem;width:100%;max-width:100%}
+select,input,textarea{font:inherit;color:inherit;background:var(--surf2);border:1px solid var(--line2);border-radius:11px;padding:.6rem .7rem;width:100%;max-width:100%}
 select{cursor:pointer}
 select:hover,input:hover,textarea:hover{border-color:#3d5266}
 textarea{resize:vertical;min-height:84px}
 
 .rail{display:flex;gap:.4rem;flex-wrap:wrap;margin:.1rem 0 .7rem;padding:0}
-.rail button{font:600 .78rem/1 var(--mono);letter-spacing:.02em;border-radius:999px;
-  border:1px solid var(--line2);background:transparent;color:#9fb2c4;padding:.5rem .72rem;cursor:pointer;
-  transition:background .18s,color .18s,border-color .18s}
+.rail button{font:600 .78rem/1 var(--mono);letter-spacing:.02em;border-radius:999px;border:1px solid var(--line2);background:transparent;color:#9fb2c4;padding:.5rem .72rem;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
 .rail button:hover{background:var(--surf2);color:var(--tx)}
 .rail button[aria-pressed="true"]{background:#0c3a4f;border-color:var(--acc);color:#a8e8ff}
 
-.markers{display:grid;gap:2px;margin-bottom:.2rem}
-.markers button{font:700 .74rem/1 var(--mono);height:30px;border-radius:9px 9px 0 0;
-  border:1px solid var(--line2);border-bottom:0;background:#111a23;color:#93a8ba;cursor:pointer;
-  transition:background .16s,color .16s}
-.markers button:hover{background:#1b2a37;color:#dff3ff}
-.markers button[aria-pressed="true"]{background:#0e4257;border-color:var(--acc);color:#b4ecff}
-
-.stage{position:relative}
-canvas{display:block;width:100%;height:clamp(300px,34vw,430px);touch-action:none;cursor:grab;
-  border-radius:0 0 12px 12px;background:transparent}
+.stage{position:relative;border-radius:12px;overflow:hidden;background:#0a0f14}
+canvas{display:block;width:100%;height:clamp(320px,38vw,470px);touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
-canvas:focus-visible{outline-offset:-3px}
-.hint{font:500 .76rem/1.5 var(--mono);color:#7f95a8;margin:.55rem 0 0}
+.overlay{position:absolute;inset:0;pointer-events:none}
+.dot{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  border:1px solid #7fc9e8;background:rgba(9,20,28,.82);color:#bfe9ff;font:700 .74rem/24px var(--mono);
+  text-align:center;cursor:pointer;pointer-events:auto;padding:0;backdrop-filter:blur(3px);
+  transition:transform .16s var(--ease),background .16s,border-color .16s;transform:scale(.82)}
+.dot:hover{transform:scale(1.14);background:rgba(16,58,78,.95)}
+.dot[aria-pressed="true"]{background:#12b7ea;border-color:#d6f6ff;color:#04202c;transform:scale(1.16);box-shadow:0 0 0 5px rgba(79,208,255,.2)}
+.dot.hidden{display:none}
+.tip{position:absolute;transform:translate(-50%,-30px);background:#0a1822;border:1px solid #2b5c74;color:#d6f2ff;
+  font:600 .72rem/1 var(--mono);padding:.35rem .5rem;border-radius:7px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+.dot:hover+.tip,.dot:focus-visible+.tip{opacity:1}
 
+.paints{display:flex;gap:.35rem;margin:.5rem 0 0;padding:0;flex-wrap:wrap}
+.paints button{width:26px;height:26px;border-radius:50%;border:2px solid #2c3d4e;cursor:pointer;padding:0;transition:transform .15s,border-color .15s}
+.paints button:hover{transform:scale(1.14)}
+.paints button[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 3px rgba(79,208,255,.25)}
+
+.hint{font:500 .76rem/1.5 var(--mono);color:#7f95a8;margin:.55rem 0 0}
 .controls{display:flex;gap:.45rem;flex-wrap:wrap;margin:.7rem 0 .2rem}
 .controls .btn{padding:.5rem .8rem;font-size:.85rem;border-radius:10px}
 
@@ -153,8 +132,7 @@ canvas:focus-visible{outline-offset:-3px}
 .panel p{font-size:.94rem;margin:.2rem 0 .9rem}
 
 details.prices{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.55rem 0;margin:.2rem 0 .9rem}
-details.prices summary{font:700 .74rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
-  color:#8ea3b5;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.prices summary{font:700 .74rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8ea3b5;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
 details.prices summary::-webkit-details-marker{display:none}
 details.prices summary::after{content:"+";font-size:1rem;color:var(--acc)}
 details.prices[open] summary::after{content:"–"}
@@ -165,23 +143,17 @@ details.prices[open] summary::after{content:"–"}
 .barline i.me{background:linear-gradient(90deg,#2fa9d6,var(--acc))}
 
 .section{padding:clamp(2.2rem,5vw,3.6rem) 0}
-.section > .wrap > .eyebrow{margin-bottom:.7rem}
-
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.9rem;margin-top:1.4rem}
 .step{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem}
 .step b{display:block;font:700 .72rem/1 var(--mono);letter-spacing:.16em;color:var(--acc);margin-bottom:.6rem}
 
-#consulta .card{background:var(--surf)}
 .fieldrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem}
 label.f{display:block;font:600 .76rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#8ea3b5}
 label.f > *{margin-top:.4rem}
-
 #guide{font-size:.9rem;color:var(--warn);min-height:1.2em;margin:.5rem 0 0}
 #list{display:grid;gap:.4rem;margin:.8rem 0}
-#list .item{display:flex;justify-content:space-between;align-items:center;gap:.7rem;
-  background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem;font-size:.9rem}
-#list .item button{font:600 .74rem/1 var(--mono);background:transparent;border:1px solid var(--line2);
-  color:#9fb2c4;border-radius:8px;padding:.35rem .55rem;cursor:pointer}
+#list .item{display:flex;justify-content:space-between;align-items:center;gap:.7rem;background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem;font-size:.9rem}
+#list .item button{font:600 .74rem/1 var(--mono);background:transparent;border:1px solid var(--line2);color:#9fb2c4;border-radius:8px;padding:.35rem .55rem;cursor:pointer}
 #list .item button:hover{color:#ffb3b3;border-color:#7a3b3b}
 #total{font-size:.92rem;color:#a9bccd;margin:.2rem 0 1rem}
 .note{font-size:.8rem;color:#7f95a8;margin-top:.9rem}
@@ -198,17 +170,14 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1.4rem}
 .fgrid h3{font-size:.74rem;font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#7f95a8;margin-bottom:.6rem}
 .fgrid p,.fgrid a{font-size:.9rem;color:#a9bccd;margin:.2rem 0;display:block}
-.fbottom{margin-top:1.6rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.78rem;color:#6f8496;
-  display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.fbottom{margin-top:1.6rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.78rem;color:#6f8496;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 
 @media(max-width:860px){
   .studio{grid-template-columns:1fr}
   .panel{position:static}
   .hnav a:not(.btn){display:none}
 }
-@media(prefers-reduced-motion:reduce){
-  *{transition:none!important;animation:none!important}
-}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -236,7 +205,7 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
   <section class="wrap hero">
     <p class="eyebrow">Taller mecánico · Córdoba Capital</p>
     <h1>¿Qué le pasa a tu auto?</h1>
-    <p class="lead">Elegí el sistema, ubicá la pieza sobre el modelo y armá tu consulta. Te contestamos con un presupuesto concreto, no con un "traelo y vemos".</p>
+    <p class="lead">Elegí tu vehículo, ubicá la pieza sobre el modelo y armá la consulta. Te contestamos con un presupuesto concreto, no con un "traelo y vemos".</p>
     <ul class="chips">
       <li>Presupuesto sin cargo</li>
       <li>Turnos en 24 h</li>
@@ -248,23 +217,24 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
   <section class="wrap studio" aria-label="Explorador de fallas">
     <div class="card viewer">
       <div class="vrow">
-        <span class="tag">Motor360 / modelo interactivo</span>
+        <span class="tag">Modelo 3D interactivo</span>
         <select id="car" aria-label="Elegí tu vehículo"></select>
       </div>
-      <div class="rail" id="systems" role="tablist" aria-label="Sistemas del auto"></div>
-      <div class="markers" id="markers" aria-label="Piezas sobre el modelo"></div>
+      <div class="rail" id="systems" aria-label="Sistemas del auto"></div>
+
       <div class="stage">
-        <canvas id="view" tabindex="0" role="img"
-          aria-label="Modelo 3D del auto. Arrastrá con el mouse o usá las flechas del teclado para girar. Los botones de arriba seleccionan cada pieza."></canvas>
+        <canvas id="view" tabindex="0" aria-label="Modelo 3D del vehículo. Arrastrá para girar, rueda o pinza para acercar. Los puntos numerados seleccionan piezas."></canvas>
+        <div class="overlay" id="overlay"></div>
       </div>
-      <p class="hint">Arrastrá para girar e inclinar · flechas del teclado también funcionan</p>
+
+      <p class="hint">Arrastrá para girar · rueda o pinza para acercar</p>
       <div class="controls">
         <button class="btn" id="explode" aria-pressed="false">Separar piezas</button>
         <button class="btn" id="reset">Recentrar</button>
-        <button class="btn" id="plus" aria-label="Acercar">＋</button>
-        <button class="btn" id="minus" aria-label="Alejar">−</button>
+        <button class="btn" id="spin" aria-pressed="true">Giro automático</button>
       </div>
-      <p class="hint">Modelo esquemático · Las ubicaciones son aproximadas y no reemplazan el diagnóstico en el taller.</p>
+      <div class="paints" id="paints" aria-label="Color de pintura"></div>
+      <p class="hint">Modelo esquemático · Proporciones según tipo de carrocería · Ubicaciones aproximadas</p>
     </div>
 
     <aside class="card panel" aria-live="polite">
@@ -286,30 +256,25 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
     <p class="eyebrow">Contacto</p>
     <h2>Armá tu consulta</h2>
     <p>Cuanto más preciso seas, mejor sale el presupuesto. Todo lo de abajo es opcional salvo el mensaje.</p>
-
     <div class="card" style="margin-top:1.2rem">
       <label class="f">Síntoma
         <select id="sym"><option value="">Elegí un síntoma si querés orientación</option></select>
       </label>
       <p id="guide" role="status"></p>
-
       <div id="list" aria-live="polite"></div>
       <p id="total">Seleccioná las piezas que querés consultar</p>
-
       <div class="fieldrow">
         <label class="f">Nombre<input id="customer" autocomplete="name" placeholder="Tu nombre"></label>
         <label class="f">Teléfono<input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="351 000-0000"></label>
         <label class="f">Año<input id="year" inputmode="numeric" maxlength="4" placeholder="2015"></label>
         <label class="f">Kilometraje<input id="km" inputmode="numeric" placeholder="120000"></label>
       </div>
-
       <label class="f" style="margin-top:.9rem">Detalles de la falla
         <textarea id="note" rows="3" placeholder="¿Cuándo aparece el ruido o la falla? ¿En frío, al doblar, frenando?"></textarea>
       </label>
-
       <a id="send" class="btn btn-wa" style="width:100%;margin-top:1rem" target="_blank" rel="noopener"
         href="https://wa.me/5493513744816">Abrir consulta en WhatsApp ↗</a>
-      <p class="note">Revisá el mensaje en WhatsApp antes de enviarlo. El borrador se guarda solo en este dispositivo y no se envía a ningún servidor.</p>
+      <p class="note">Revisá el mensaje en WhatsApp antes de enviarlo. El borrador se guarda solo en este dispositivo.</p>
     </div>
   </section>
 
@@ -317,9 +282,9 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
     <p class="eyebrow">Método</p>
     <h2>Así no adivinamos</h2>
     <div class="grid3">
-      <div class="step"><b>01</b><h3>Escuchamos la falla</h3><p>Recibimos tu consulta con el síntoma, el vehículo y las piezas que marcaste. Si falta algo, te lo preguntamos.</p></div>
-      <div class="step"><b>02</b><h3>Diagnóstico en el taller</h3><p>Revisión con scanner y prueba en ruta cuando hace falta. Te mostramos qué encontramos, en persona o con fotos.</p></div>
-      <div class="step"><b>03</b><h3>Presupuesto cerrado</h3><p>Mano de obra y repuestos por escrito, con garantía. Se aprueba antes de tocar nada. Sin sorpresas al retirar.</p></div>
+      <div class="step"><b>01</b><h3>Escuchamos la falla</h3><p>Recibimos tu consulta con el síntoma, el vehículo y las piezas marcadas. Si falta algo, te lo preguntamos.</p></div>
+      <div class="step"><b>02</b><h3>Diagnóstico en el taller</h3><p>Revisión con scanner y prueba en ruta cuando hace falta. Te mostramos qué encontramos.</p></div>
+      <div class="step"><b>03</b><h3>Presupuesto cerrado</h3><p>Mano de obra y repuestos por escrito, con garantía. Se aprueba antes de tocar nada.</p></div>
     </div>
   </section>
 
@@ -327,8 +292,148 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
     <p class="eyebrow">Preguntas</p>
     <h2>Lo que más nos preguntan</h2>
     <div class="faq">
-      <details><summary>¿El presupuesto tiene costo?</summary><p>No. La consulta y el presupuesto son sin cargo. Solo se cobra el diagnóstico profundo cuando hay que desarmar para encontrar la falla, y se avisa antes.</p></details>
+      <details><summary>¿El presupuesto tiene costo?</summary><p>No. La consulta y el presupuesto son sin cargo. Solo se cobra el diagnóstico profundo cuando hay que desarmar, y se avisa antes.</p></details>
       <details><summary>¿Trabajan con repuestos que trae el cliente?</summary><p>Sí, aunque la garantía cubre solo la mano de obra en ese caso. Con repuesto nuestro la garantía es completa.</p></details>
       <details><summary>¿Cuánto tarda un turno?</summary><p>Depende del trabajo. Consultas simples se resuelven en el día; reparaciones con repuesto a pedido pueden demorar 48 a 72 h hábiles.</p></details>
-      <details><summary>¿Los precios de la web son finales?</summary><p>No, son orientativos y sirven para dimensionar. El valor real depende del modelo, del año y de lo que aparezca al desarmar.</p></details>
-      <details><summary>¿Atienden fuera
+      <details><summary>¿Los precios de la web son finales?</summary><p>No, son orientativos. El valor real depende del modelo, del año y de lo que aparezca al desarmar.</p></details>
+      <details><summary>¿Atienden fuera de Córdoba Capital?</summary><p>Atendemos la ciudad y alrededores. Si estás lejos, escribinos igual y evaluamos el traslado.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><h3>Taller</h3><p>Córdoba Capital, Argentina</p>
+        <a href="https://maps.google.com/?q=C%C3%B3rdoba+Capital+Argentina" target="_blank" rel="noopener">Ver en Maps ↗</a></div>
+      <div><h3>Horarios</h3><p>Lun a vie · 8 a 18 h</p><p>Sábados · 8 a 13 h</p></div>
+      <div><h3>Contacto</h3>
+        <a href="https://wa.me/5493513744816" target="_blank" rel="noopener">WhatsApp · 351 374-4816</a>
+        <a href="tel:+5493513744816">Llamar</a></div>
+      <div><h3>Atajos</h3><a href="#consulta">Armar consulta</a><a href="#proceso">Cómo trabajamos</a><a href="#faq">Preguntas</a></div>
+    </div>
+    <div class="fbottom"><span>© <span id="yr">2026</span> Mecánica Flatlands</span><span>Precios orientativos en pesos</span></div>
+  </div>
+</footer>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const PHONE = "5493513744816";
+const $ = id => document.getElementById(id);
+const money = n => "$ " + (n * 1000).toLocaleString("es-AR");
+
+/* ---------------- Datos ---------------- */
+const SYSTEMS = [
+["Electricidad",[
+ ["Batería",140,165,130,"Almacena energía para el arranque."],
+ ["Alternador",165,195,150,"Recarga la batería con el motor en marcha."],
+ ["Burro de arranque",125,155,115,"Hace girar el motor al arrancar."],
+ ["Bobinas",85,95,75,"Generan alta tensión para las bujías."],
+ ["Bujías",65,80,55,"Producen la chispa de encendido."],
+ ["Sensores",95,120,85,"Miden las condiciones de funcionamiento."],
+ ["Fusibles",25,35,20,"Protegen los circuitos eléctricos."]]],
+["Refrigeración",[
+ ["Radiador",180,215,165,"Disipa el calor del refrigerante."],
+ ["Bomba de agua",135,160,120,"Hace circular el refrigerante."],
+ ["Termostato",65,80,55,"Regula el paso del refrigerante."],
+ ["Electroventilador",150,185,135,"Mueve aire a través del radiador."],
+ ["Mangueras",55,70,45,"Conectan el circuito de refrigeración."],
+ ["Depósito",45,60,38,"Compensa los cambios de volumen del líquido."]]],
+["Motor",[
+ ["Distribución",290,340,260,"Sincroniza pistones y válvulas."],
+ ["Inyectores",240,285,215,"Dosifican el combustible."],
+ ["Junta de tapa",550,650,490,"Sella la unión entre tapa y bloque."],
+ ["Pistones",750,850,680,"Transmiten la fuerza de combustión."],
+ ["Válvulas",380,450,340,"Controlan la entrada y salida de gases."],
+ ["Bomba de aceite",190,230,175,"Hace circular el lubricante."]]],
+["Transmisión",[
+ ["Embrague",420,480,380,"Acopla el motor a la caja."],
+ ["Caja de cambios",650,750,590,"Permite elegir la relación de transmisión."],
+ ["Homocinética",145,170,130,"Transmite el giro incluso al doblar."],
+ ["Semieje",190,230,175,"Lleva el giro a la rueda motriz."],
+ ["Diferencial",350,410,320,"Reparte el giro entre las ruedas."],
+ ["Rodamiento",85,100,75,"Facilita el giro de la rueda."]]],
+["Frenos",[
+ ["Pastillas",95,115,85,"Presionan el disco al frenar."],
+ ["Discos",175,205,160,"Reciben la fricción de las pastillas."],
+ ["Bomba de freno",160,190,145,"Genera la presión del circuito."],
+ ["Cañerías",70,85,60,"Transportan el líquido de frenos."],
+ ["Freno de mano",120,150,105,"Bloquea las ruedas traseras."],
+ ["Módulo ABS",380,440,340,"Evita el bloqueo en frenadas fuertes."]]],
+["Suspensión y dirección",[
+ ["Amortiguadores",280,320,250,"Controlan las oscilaciones."],
+ ["Espirales",160,190,140,"Sostienen el peso del vehículo."],
+ ["Parrillas",210,250,185,"Guían el movimiento de la rueda."],
+ ["Rótulas",110,140,95,"Articulan la suspensión."],
+ ["Bujes",85,105,75,"Reducen vibraciones en las uniones."],
+ ["Cremallera",320,380,290,"Convierte el giro del volante en dirección."]]],
+["Escape",[
+ ["Múltiple de escape",180,215,160,"Recoge los gases del motor."],
+ ["Catalizador",320,380,285,"Reduce gases contaminantes."],
+ ["Silenciador",130,160,115,"Baja el ruido del escape."],
+ ["Caño de escape",90,110,78,"Conduce los gases hacia atrás."],
+ ["Sonda lambda",110,135,95,"Mide el oxígeno en los gases."],
+ ["Válvula EGR",150,180,130,"Recircula gases al motor."]]],
+["Carrocería",[
+ ["Capó",340,400,300,"Cubre el compartimiento del motor."],
+ ["Guardabarros",220,260,195,"Cubre el paso de rueda."],
+ ["Puerta",480,560,420,"Acceso al habitáculo."],
+ ["Paragolpes",260,310,230,"Absorbe impactos de baja velocidad."],
+ ["Espejos",90,110,78,"Amplían la visión lateral."],
+ ["Parabrisas",280,330,245,"Protege del viento y los objetos."]]],
+["Interior y confort",[
+ ["Volante",190,230,170,"Transmite el giro a la dirección."],
+ ["Tablero",350,420,310,"Aloja instrumentos y mandos."],
+ ["Butacas",420,500,380,"Sostienen a los ocupantes."],
+ ["Aire acondicionado",380,450,330,"Enfría el aire del habitáculo."],
+ ["Filtro de habitáculo",45,60,38,"Retiene polvo y polen."],
+ ["Estéreo",150,190,135,"Sistema de audio y pantalla."]]]
+];
+
+/* Anclajes normalizados: x -1 atrás / +1 adelante, y 0 piso / 1 techo, z -1 izq / +1 der */
+const ANCHORS = [
+[[.52,.60,.58],[.80,.58,.28],[.62,.44,-.30],[.34,.82,.10],[.44,.78,.20],[.20,.66,-.18],[.30,.70,.52]],
+[[.96,.48,0],[.70,.44,.24],[.66,.60,-.14],[.99,.52,.28],[.84,.60,.38],[.91,.60,.52]],
+[[-.54,.70,.10],[.30,.70,.20],[.20,.62,0],[-.10,.52,0],[.25,.73,.28],[-.30,.38,.20]],
+[[-.14,.38,0],[-.44,.40,0],[.54,.28,.72],[.74,.28,.52],[-.58,.34,0],[.84,.28,.82]],
+[[.84,.34,.88],[.84,.36,.82],[.34,.66,-.28],[.10,.32,-.56],[-.28,.42,0],[.30,.56,.44]],
+[[.80,.52,.82],[.80,.48,.78],[.70,.26,.68],[.90,.26,.78],[-.84,.28,.78],[.78,.32,-.28]],
+[[-.10,.52,.28],[-.34,.26,.10],[-.84,.22,0],[-.58,.22,.18],[-.20,.30,.24],[.14,.56,.24]],
+[[.84,.60,0],[.74,.52,.92],[0,.48,.96],[-.96,.28,0],[.34,.70,.82],[.40,.82,0]],
+[[.30,.70,.28],[.40,.70,0],[0,.56,.24],[.54,.62,.44],[.44,.52,.58],[.40,.62,-.14]]
+];
+
+const SYMPTOMS = [
+ ["No arranca",0,1,"Revisá batería, bornes y burro de arranque"],
+ ["Se descarga la batería",0,2,"Revisá alternador y consumo parásito"],
+ ["Levanta temperatura",1,1,"Revisá radiador, termostato y electroventilador"],
+ ["Pierde refrigerante",1,5,"Revisá mangueras, radiador y bomba de agua"],
+ ["Ruido al soltar el embrague",3,1,"Revisá embrague y caja de cambios"],
+ ["Vibra al circular",5,1,"Revisá amortiguadores, ruedas y tren delantero"],
+ ["Ruido al frenar",4,1,"Revisá pastillas y discos"],
+ ["Pierde potencia",2,2,"Revisá inyección y encendido"],
+ ["Ruido o humo en el escape",6,2,"Revisá silenciador y catalizador"],
+ ["Juego en la dirección",5,6,"Revisá cremallera y rótulas"],
+ ["No enfría el aire",8,4,"Revisá carga y filtro de habitáculo"]
+];
+
+const CATALOG = {
+ Fiat:["Cronos","Siena","Uno","Palio","Argo","Mobi","Punto","Linea","Strada","Toro","Fiorino","Idea","Doblò","Fastback"],
+ Volkswagen:["Gol","Polo","Virtus","Vento","Bora","Golf","Fox","Surán","Saveiro","Amarok","T-Cross","Nivus","Taos"],
+ Ford:["Ka","Fiesta","Focus","Mondeo","Ranger","Territory","Kuga","Fusion","Maverick","Everest","EcoSport"],
+ Chevrolet:["Classic","Agile","Onix","Prisma","Cruze","Aveo","Spin","Tracker","S10","Montana","Meriva","Vectra","Corsa"],
+ Renault:["Clio","Logan","Sandero","Stepway","Duster","Kwid","Kangoo","Fluence","Mégane","Oroch","Alaskan","Captur"],
+ Peugeot:["206","207","208","2008","307","308","3008","408","Partner","504"],
+ Citroën:["C3","C4","C4 Lounge","C4 Cactus","Berlingo","C-Elysée","C3 Aircross","C5 Aircross"],
+ Toyota:["Etios","Yaris","Corolla","Corolla Cross","Hilux","SW4","RAV4","Camry"],
+ Nissan:["March","Versa","Sentra","Kicks","Frontier","Tiida
