@@ -187,15 +187,16 @@ footer{border-top:1px solid var(--line);padding:2rem 0 2.5rem;margin-top:1rem;ba
 .panel .rail button{padding:.65rem .78rem;border-radius:10px}
 .visual-modes .btn{min-height:42px}
 #explorador{scroll-margin-top:86px}
+.model-name{position:absolute;top:10px;left:14px;right:14px;z-index:2;color:#c9e4f5;font-size:.78rem;font-weight:650;pointer-events:none}
 #real-stage .real-preview{position:absolute;inset:0;padding:12px 12px 56px;display:grid;place-items:center}
 #real-preview[hidden],#real-controls[hidden],#photo-angles[hidden]{display:none!important}
-#real-preview img{position:absolute;top:12px;left:12px;display:block;width:calc(100% - 24px);height:calc(100% - 68px);object-fit:contain;filter:drop-shadow(0 16px 16px #0005);border-radius:10px}
+#real-preview img{position:absolute;top:34px;left:12px;display:block;width:calc(100% - 24px);height:calc(100% - 90px);object-fit:contain;filter:drop-shadow(0 16px 16px #0005);border-radius:10px}
 #real-controls{position:absolute;inset:auto 12px 12px;display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap;z-index:3}
 #real-controls .btn{font-size:.77rem;padding:.45rem .65rem;background:#101c28e8}
 #photo-angles{display:flex;gap:4px;align-items:center}
 #photo-angles .btn[aria-pressed=true]{background:#12607c;border-color:#68cdef;color:#fff}
 #real-status{pointer-events:none}
-@media(max-width:600px){#real-stage .real-preview{padding:4px 8px 72px}#real-preview img{top:4px;left:8px;width:calc(100% - 16px);height:calc(100% - 76px)}#real-controls{inset:auto 8px 8px;justify-content:center}#real-controls .btn{font-size:.72rem;padding:.38rem .5rem}}
+@media(max-width:600px){#real-stage .real-preview{padding:4px 8px 72px}#real-preview img{top:26px;left:8px;width:calc(100% - 16px);height:calc(100% - 98px)}#real-controls{inset:auto 8px 8px;justify-content:center}#real-controls .btn{font-size:.72rem;padding:.38rem .5rem}}
 
 model-viewer[hidden]{display:none!important}
 .stage{background:radial-gradient(ellipse at 50% 30%,#263a4b 0%,#14222f 45%,#0a1119 100%);border:1px solid #314556;box-shadow:inset 0 0 38px #0005}
@@ -256,7 +257,7 @@ model-viewer[hidden]{display:none!important}
       </div>
       <div class="rail" id="systems" aria-label="Sistemas del auto"></div>
 
-      <div class="visual-modes" id="visual-modes" hidden aria-label="Vista del tren delantero">
+      <div class="visual-modes" id="visual-modes" aria-label="Modo de visualización del sistema">
         <button type="button" class="btn" id="diagram-mode" aria-pressed="true">Despiece interactivo</button>
         <button type="button" class="btn" id="real-mode" aria-pressed="false">Vista realista</button>
       </div>
@@ -266,6 +267,7 @@ model-viewer[hidden]{display:none!important}
       </div>
 
       <div id="real-stage" hidden>
+        <div id="real-title" class="model-name"></div>
         <div class="real-preview" id="real-preview"><img id="real-image" alt="Vista detallada de la suspensión delantera con espiral roja y cáliper azul" decoding="async" loading="lazy"></div>
         <div id="real-status" role="status" hidden></div>
         <div id="real-controls">
@@ -278,7 +280,7 @@ model-viewer[hidden]{display:none!important}
           <button class="btn" id="activate-3d" type="button">Girar en 3D</button>
         </div>
       </div>
-      <p id="real-credit" hidden>Conjunto ilustrativo de una rueda delantera. Elegí un ángulo o activá el giro 3D si tu dispositivo lo admite. <a href="https://mint.gg/free-3d-models/car-suspension-assembly" target="_blank" rel="noopener">Fuente: Mint, CC0 ↗</a>. Seleccioná piezas en el listado para cotizar.</p>
+      <p id="real-credit" hidden><span id="real-description">Modelo ilustrativo. Elegí un ángulo o activá el giro 3D si tu dispositivo lo admite. </span><a id="real-source" href="https://mint.gg/free-3d-models/car-suspension-assembly" target="_blank" rel="noopener">Fuente: Mint, CC0 ↗</a>. Seleccioná piezas en el listado para cotizar.</p>
       <div id="schematic-controls">
       <p class="hint">Arrastrá para girar · en celular deslizá a los lados · +/− para zoom</p>
       <div class="controls">
@@ -503,7 +505,7 @@ Object.entries(CATALOG).forEach(([brand,models])=>{const g=document.createElemen
 SYMPTOMS.forEach((p,i)=>$('sym').add(new Option(p[0],i)));
 function buttons(root,names,active,action){root.replaceChildren();names.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',String(i===active));b.onclick=()=>action(i);root.append(b)})}
 function renderDots(){const root=$('overlay');root.replaceChildren();dots=SYSTEMS[sys][1].map((p,i)=>{const b=document.createElement('button');b.type='button';b.className='dot';b.textContent=i+1;b.title=p[0];b.setAttribute('aria-label',p[0]);b.setAttribute('aria-pressed',String(i===idx));b.onclick=()=>select(sys,i);root.append(b);return b})}
-function select(s,i=0){if(!SYSTEMS[s]?.[1][i])return;if(s!==sys){frontFocus=s===5;if(frontFocus){yaw=-.70;pitch=.48;zoom=1;t=goal=0;$('explode').textContent='Separar piezas';$('explode').setAttribute('aria-pressed','false')}syncFocus()}sys=s;idx=i;const [name,parts]=SYSTEMS[s],p=parts[i];buttons($('systems'),SYSTEMS.map(g=>g[0]),s,n=>select(n));buttons($('parts'),parts.map((x,k)=>(k+1)+' · '+x[0]),i,n=>select(s,n));$('system').textContent=name;$('piece').textContent=p[0];$('info').textContent=p[4];const row=document.createElement('div');row.className='prow';const title=document.createElement('span'),value=document.createElement('b');title.textContent='Valor orientativo';value.textContent=Number.isFinite(p[3])?money(p[3]):'A consultar';row.append(title,value);$('prices').replaceChildren(row);renderDots();summary();invalidate()}
+function select(s,i=0,fromRail=false){if(!SYSTEMS[s]?.[1][i])return;const changed=s!==sys;sys=s;idx=i;if(changed||fromRail){frontFocus=s===5;yaw=frontFocus?-.70:-.57;pitch=frontFocus?.48:.32;zoom=1;t=goal=0;$('explode').textContent='Separar piezas';$('explode').setAttribute('aria-pressed','false');syncFocus();setReal(true)}else if(realActive&&syncAsset()){showPhoto(0)};const [name,parts]=SYSTEMS[s],p=parts[i];buttons($('systems'),SYSTEMS.map(g=>g[0]),s,n=>select(n,0,true));buttons($('parts'),parts.map((x,k)=>(k+1)+' · '+x[0]),i,n=>select(s,n));$('system').textContent=name;$('piece').textContent=p[0];$('info').textContent=p[4];const row=document.createElement('div');row.className='prow';const title=document.createElement('span'),value=document.createElement('b');title.textContent='Valor orientativo';value.textContent=Number.isFinite(p[3])?money(p[3]):'A consultar';row.append(title,value);$('prices').replaceChildren(row);renderDots();summary();invalidate()}
 function summary(){const el=$('list');el.replaceChildren();items.forEach((p,k)=>{const row=document.createElement('div');row.className='item';const label=document.createElement('span');label.textContent=p.name;const b=document.createElement('button');b.type='button';b.textContent='Quitar';b.onclick=()=>{items.splice(k,1);summary()};row.append(label,b);el.append(row)});$('total').textContent=items.length?items.length+' componente(s) para presupuestar':'Seleccioná las piezas que querés consultar';const key=sys+':'+idx;$('add').disabled=items.some(p=>p.key===key);$('add').textContent=$('add').disabled?'✓ Agregado a mi consulta':'Agregar a mi consulta ＋';message()}
 const fields=['customer','phone','year','km','note'];
 function message(){const symptom=$('sym').value!==''?SYMPTOMS[Number($('sym').value)]?.[0]:'';let lines=['Hola, Mecánica Flatlands. Quisiera solicitar un presupuesto.','Vehículo: '+car.value,...fields.map((id,i)=>$(id).value.trim()?['Nombre','Teléfono','Año','Kilometraje','Detalles'][i]+': '+$(id).value.trim():''),symptom?'Síntoma: '+symptom:'',...items.map(p=>'- '+p.name)];$('send').href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(lines.filter(Boolean).join('\n'));try{localStorage.setItem('flatlands-draft-v2',JSON.stringify({car:car.value,fields:fields.map(id=>$(id).value),sym:$('sym').value,items}))}catch{}}
@@ -617,69 +619,91 @@ function draw(){
  });
 }
 
-function setReal(on){
-  realActive=Boolean(on&&frontFocus);
-  $('visual-modes').hidden=!frontFocus;
-  $('diagram-mode').setAttribute('aria-pressed',String(!realActive));
-  $('real-mode').setAttribute('aria-pressed',String(realActive));
-  $('schematic-stage').hidden=realActive;
-  $('schematic-controls').hidden=realActive;
-  $('real-stage').hidden=!realActive;
-  $('real-credit').hidden=!realActive;
-  $('back-car').hidden=!realActive;
-  $('view-note').hidden=realActive;
-  if(realActive){setSpin(false);if(!realLoading)showPhoto(0)}
-  else invalidate();
-}
-const PHOTO_ROOT='https://mint.gg/free-3d-models/car-suspension-assembly';
+const MODEL_ASSETS=[["car-battery","Batería de arranque","731c6b44b62cbe609c902312513fccbba82fca0b89ef7297538c8db9d2c79649","1,1"],["car-radiator","Radiador","fbadf179df7e675a622aa280231e277fa6d2116de568399cb6d28abd71a33957","3,2"],["four-cylinder-car-engine","Motor de cuatro cilindros","610f89d1559886076efe4c00fd02976955bdf970f0665b8d1acd14e55011e802","2,4"],["car-gearbox-transmission","Caja de cambios abierta","321846db57a50864719676c6e487867f156ac983758e93f19ae740a801bbcb02","2,7"],["brake-disc-and-caliper","Disco y cáliper","052797154bc63393490187b317ce127f046422e6252bc06468413604b6c338e2","2,1"],["car-suspension-assembly","Conjunto de suspensión delantera","fbc9ec3f386df4c74d3aaf533287f8e7a5cecb6c6a18d7eb95389a13d13e98cc","2,2"],["exhaust-muffler-pipe","Silenciador y caño de escape","172cddb9ae6b060ab38c9a79fe0f21a2c98dc4ec9b99ca11e86f36f5064cf21e","1,3"],["silver-sedan-car","Carrocería sedán de referencia","f25096fa940b1ece067017b70fff6d9dff65aa610aabb08c3015b545d4a9c379","2,0"],["car-interior-dashboard","Tablero y habitáculo","1a366c2244b6f26ff1e75f79927a5be77f7ce851caad86e918ef10ddd32ea7b0","1,2"],["engine-piston-assembly","Pistón y biela","b5e659d262057ca7f1f5cb91e064cb70f7964fff00a1db2da7e961b8996e42f1","1,4"],["car-differential-gear","Diferencial","a45731895ea5a6869726cfce436eec6f7d9517201aa3d86a49c0a34e96c8602f","2,1"],["car-steering-wheel","Volante","ba0d751aa185211ec5c53fe455a8a83242d3b92da122283baa80131b4b217578","1,2"],["car-front-seat","Butaca","c6ac7feddcc642319ac01e91e0fcfd8ae68cc539148cdb3b05a277891a057052","1,3"]];
+const PHOTO_ROOT='https://mint.gg/free-3d-models/';
 const PHOTO_SUFFIX=['-transparent.webp','-front.webp','-side.webp','-back.webp'];
+const MODEL_URL='https://cdn.mint.gg/owned-artifacts/';
+let activeAsset=null,angle=0,assetVersion=0,photoFallback=false;
+function modelFor(s,i){
+ if(s===2&&i===3)return MODEL_ASSETS[9];
+ if(s===3&&i===4)return MODEL_ASSETS[10];
+ if(s===8&&i===0)return MODEL_ASSETS[11];
+ if(s===8&&i===2)return MODEL_ASSETS[12];
+ return MODEL_ASSETS[s];
+}
+function cancel3D(){
+ assetVersion++;clearTimeout(realTimeout);realLoading=false;realLoaded=false;
+ if(realInstance){realInstance.remove();realInstance=null}
+}
+function infoModel(message=''){
+ $('real-description').textContent=message||activeAsset[1]+' · Referencia ilustrativa; no corresponde necesariamente al vehículo elegido. Elegí un ángulo o activá el giro 3D. ';
+}
+function syncAsset(){
+ const a=modelFor(sys,idx);if(activeAsset===a)return false;
+ cancel3D();activeAsset=a;angle=0;
+ $('real-title').textContent=a[1];$('real-image').alt=a[1]+' · vista ilustrativa';
+ $('real-source').href=PHOTO_ROOT+a[0];infoModel();
+ return true;
+}
+function setReal(on){
+ realActive=Boolean(on);$('visual-modes').hidden=false;
+ $('diagram-mode').setAttribute('aria-pressed',String(!realActive));
+ $('real-mode').setAttribute('aria-pressed',String(realActive));
+ $('schematic-stage').hidden=realActive;$('schematic-controls').hidden=realActive;
+ $('real-stage').hidden=!realActive;$('real-credit').hidden=!realActive;
+ $('back-car').hidden=!realActive;$('view-note').hidden=realActive;
+ if(realActive){setSpin(false);syncAsset();showPhoto(0)}
+ else{if(realLoading)cancel3D();invalidate()}
+}
 function showPhoto(i){
- const img=$('real-image');const url=PHOTO_ROOT+PHOTO_SUFFIX[i];if(img.getAttribute('src')!==url)img.src=url;
+ if(!activeAsset)syncAsset();if(realLoading)cancel3D();angle=i;photoFallback=false;
+ const img=$('real-image'),url=PHOTO_ROOT+activeAsset[0]+PHOTO_SUFFIX[i];
+ if(img.getAttribute('src')!==url)img.src=url;
  $('real-preview').hidden=false;$('photo-angles').hidden=false;
  $('activate-3d').textContent='Girar en 3D';$('activate-3d').disabled=false;
  $('real-status').hidden=true;if(realInstance)realInstance.hidden=true;
  [...$('photo-angles').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
 }
-$('real-image').onerror=()=>{setReal(false);$('view-note').textContent='La imagen externa no está disponible. Podés seguir explorando el modelo interactivo.'};
-[...$('photo-angles').children].forEach((b,i)=>b.onclick=()=>showPhoto(i));
+$('real-image').onerror=()=>{
+ if(!realActive||!activeAsset)return;
+ if(!photoFallback){photoFallback=true;angle=0;[...$('photo-angles').children].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===0)));$('real-image').src=PHOTO_ROOT+activeAsset[0]+'.webp';infoModel('Ángulo no disponible; se muestra la perspectiva general. ');return}
+ setReal(false);$('view-note').textContent='La imagen externa no está disponible. Podés seguir explorando el despiece interactivo.';
+};
+[...$('photo-angles').children].forEach((b,i)=>b.onclick=()=>{infoModel();showPhoto(i)});
 function supportsGL(){try{const probe=document.createElement('canvas'),gl=probe.getContext('webgl2')||probe.getContext('webgl');if(!gl)return false;gl.getExtension('WEBGL_lose_context')?.loseContext();return true}catch{return false}}
 $('activate-3d').onclick=()=>{
  if(realLoading)return;
- if(realLoaded&&realInstance&&!realInstance.hidden){showPhoto(0);return}
+ if(realLoaded&&realInstance&&!realInstance.hidden){showPhoto(angle);return}
  if(realLoaded&&realInstance){realInstance.hidden=false;$('real-preview').hidden=true;$('photo-angles').hidden=true;$('activate-3d').textContent='Ver imágenes';return}
- if(!supportsGL()){$('real-credit').firstChild.textContent='Tu dispositivo no admite giro 3D. Elegí los cuatro ángulos o usá el despiece interactivo. ';return}
+ if(!supportsGL()){infoModel('Tu dispositivo no admite giro 3D. Elegí los cuatro ángulos o usá el despiece interactivo. ');return}
  loadReal()
 };
 function loadReal(){
-  realLoading=true;$('activate-3d').disabled=true;
-  const status=$('real-status');status.hidden=false;status.textContent='Cargando modelo 3D (2,2 MB)…';
-  function fail(){if(realLoaded)return;clearTimeout(realTimeout);realLoading=false;if(realInstance){realInstance.remove();realInstance=null}showPhoto(0);$('real-credit').firstChild.textContent='No se pudo activar el giro 3D. Las imágenes y el despiece siguen disponibles. '}
-  function mount(){
-    if(!realLoading||realInstance)return;
-    let el=document.createElement('model-viewer');realInstance=el;
-    el.setAttribute('alt','Suspensión delantera: amortiguador, espiral, disco, cáliper y brazos');
-    el.setAttribute('camera-controls','');el.setAttribute('touch-action','pan-y');
-    el.setAttribute('shadow-intensity','1');el.setAttribute('exposure','1.06');el.setAttribute('camera-orbit','36deg 72deg auto');
-    el.addEventListener('load',()=>{if(realInstance!==el)return;clearTimeout(realTimeout);realLoaded=true;realLoading=false;status.hidden=true;$('real-preview').hidden=true;$('photo-angles').hidden=true;$('activate-3d').disabled=false;$('activate-3d').textContent='Ver imágenes'},{once:true});
-    el.addEventListener('error',()=>{if(realInstance===el)fail()},{once:true});
-    $('real-stage').prepend(el);el.setAttribute('src','https://cdn.mint.gg/owned-artifacts/fbc9ec3f386df4c74d3aaf533287f8e7a5cecb6c6a18d7eb95389a13d13e98cc');
-  }
-  realTimeout=setTimeout(fail,25000);
-  if(customElements.get('model-viewer')){mount();return}
-  let script=document.getElementById('model-viewer-library');
-  if(!script){
-    script=document.createElement('script');script.id='model-viewer-library';script.type='module';
-    script.src='https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js';
-    script.integrity='sha384-wjsPzEO+lXOf7d9csIDfAQpPt2OKuUU3m0K9qsdKIuzX4N8czSF6hdh23eAbZa3p';script.crossOrigin='anonymous';
-    script.addEventListener('error',()=>{script.remove();fail()},{once:true});document.head.append(script);
-  }
-  customElements.whenDefined('model-viewer').then(mount,fail);
+ if(!activeAsset)syncAsset();const token=++assetVersion,a=activeAsset;
+ realLoading=true;$('activate-3d').disabled=true;
+ const status=$('real-status');status.hidden=false;status.textContent='Cargando modelo 3D ('+a[3]+' MB)…';
+ function fail(){if(token!==assetVersion)return;cancel3D();showPhoto(angle);infoModel('No se pudo activar el giro 3D. Las imágenes y el despiece siguen disponibles. ')}
+ function mount(){
+  if(token!==assetVersion||!realLoading||realInstance)return;
+  const el=document.createElement('model-viewer');realInstance=el;
+  el.setAttribute('alt',a[1]);el.setAttribute('camera-controls','');el.setAttribute('touch-action','pan-y');
+  el.setAttribute('shadow-intensity','1');el.setAttribute('exposure','1.06');el.setAttribute('camera-orbit','36deg 72deg auto');
+  el.addEventListener('load',()=>{if(token!==assetVersion||realInstance!==el)return;clearTimeout(realTimeout);realLoaded=true;realLoading=false;status.hidden=true;$('real-preview').hidden=true;$('photo-angles').hidden=true;$('activate-3d').disabled=false;$('activate-3d').textContent='Ver imágenes'},{once:true});
+  el.addEventListener('error',()=>{if(realInstance===el)fail()},{once:true});
+  $('real-stage').prepend(el);el.setAttribute('src',MODEL_URL+a[2]);
+ }
+ realTimeout=setTimeout(fail,25000);
+ if(customElements.get('model-viewer')){mount();return}
+ let script=document.getElementById('model-viewer-library');
+ if(!script){script=document.createElement('script');script.id='model-viewer-library';script.type='module';script.src='https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js';script.integrity='sha384-wjsPzEO+lXOf7d9csIDfAQpPt2OKuUU3m0K9qsdKIuzX4N8czSF6hdh23eAbZa3p';script.crossOrigin='anonymous';document.head.append(script)}
+ script.addEventListener('error',()=>{script.remove();fail()},{once:true});
+ customElements.whenDefined('model-viewer').then(mount,fail);
 }
-$('diagram-mode').onclick=()=>setReal(false);
+$('diagram-mode').onclick=()=>{frontFocus=sys===5;syncFocus();setReal(false)};
 $('real-mode').onclick=()=>setReal(true);
-$('back-car').onclick=()=>{frontFocus=false;zoom=1;yaw=-.57;pitch=.32;syncFocus();invalidate()};
-function syncFocus(){setReal(frontFocus);$('front-focus').setAttribute('aria-pressed',String(frontFocus));$('front-focus').textContent=frontFocus?'Ver auto completo':'Ver tren delantero';$('view-note').textContent=frontFocus?'Tren delantero genérico tipo MacPherson · Piezas y posiciones ilustrativas; varían según vehículo.':'Modelo esquemático · Proporciones según tipo de carrocería · Ubicaciones aproximadas'}
-$('front-focus').onclick=()=>{if(sys!==5){select(5);return}frontFocus=!frontFocus;zoom=1;yaw=-.70;pitch=frontFocus?.48:.32;syncFocus();invalidate()};
+$('back-car').onclick=()=>{frontFocus=false;zoom=1;yaw=-.57;pitch=.32;syncFocus();setReal(false)};
+function syncFocus(){$('front-focus').setAttribute('aria-pressed',String(frontFocus));$('front-focus').textContent=frontFocus?'Ver auto completo':'Ver tren delantero';$('view-note').textContent=frontFocus?'Tren delantero genérico tipo MacPherson · Piezas y posiciones ilustrativas; varían según vehículo.':'Modelo esquemático · Proporciones según tipo de carrocería · Ubicaciones aproximadas'}
+$('front-focus').onclick=()=>{if(sys!==5){select(5,0,true);return}frontFocus=!frontFocus;zoom=1;yaw=-.70;pitch=frontFocus?.48:.32;syncFocus();setReal(false)};
 function invalidate(){dirty=true;if(!frameId)frameId=requestAnimationFrame(frame)}
 function frame(time){frameId=0;const dt=last?Math.min(50,time-last):0;last=time;if(spinning&&!drag){yaw+=dt*.00042;dirty=true}if(Math.abs(t-goal)>.002){t+=(goal-t)*.16;dirty=true}else if(t!==goal){t=goal;dirty=true}if(dirty){dirty=false;draw()}if(spinning||t!==goal){frameId=requestAnimationFrame(frame)}else last=0}
 function setSpin(value){spinning=value;$('spin').setAttribute('aria-pressed',String(value));invalidate()}
@@ -688,6 +712,6 @@ c.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;let dx=e.c
 function finish(id){if(drag?.id!==id)return;drag=null;if(c.hasPointerCapture(id))c.releasePointerCapture(id);invalidate()}
 c.addEventListener('pointerup',e=>finish(e.pointerId));c.addEventListener('pointercancel',e=>finish(e.pointerId));c.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)drag=null});
 $('explode').onclick=()=>{goal=1-goal;$('explode').setAttribute('aria-pressed',String(!!goal));$('explode').textContent=goal?'Rearmar auto':'Separar piezas';invalidate()};$('reset').onclick=()=>{yaw=-.57;pitch=frontFocus?.48:.32;zoom=1;invalidate()};$('spin').onclick=()=>setSpin(!spinning);$('plus').onclick=()=>{zoom=Math.min(1.8,zoom*1.15);invalidate()};$('minus').onclick=()=>{zoom=Math.max(.55,zoom/1.15);invalidate()};
-if(window.ResizeObserver)new ResizeObserver(invalidate).observe(c);else window.addEventListener('resize',invalidate);$('yr').textContent=new Date().getFullYear();setSpin(spinning);select(new URLSearchParams(location.search).get('vista')==='auto'?0:5);
+if(window.ResizeObserver)new ResizeObserver(invalidate).observe(c);else window.addEventListener('resize',invalidate);$('yr').textContent=new Date().getFullYear();setSpin(spinning);const initialAuto=new URLSearchParams(location.search).get('vista')==='auto';select(initialAuto?0:5,0,!initialAuto);
 if(!ctx){$('overlay').textContent='El visor no está disponible. Podés elegir las piezas en el listado.'}
 </script></body></html>
